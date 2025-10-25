@@ -1,6 +1,6 @@
 /*
- * Click nbfs://nbhost/SystemFileSystem/Templates/Licenses/license-default.txt to change this license
- * Click nbfs://nbhost/SystemFileSystem/Templates/GUIForms/JFrame.java to edit this template
+ * Click nbfs:
+ * Click nbfs:
  */
 package com.mycompany.doanjava;
 
@@ -23,10 +23,10 @@ import org.hibernate.query.Query;
  */
 public class TK_KhachHang extends javax.swing.JFrame {
 
-    // Định dạng ngày tháng và tiền tệ
     private final SimpleDateFormat DATE_FORMAT = new SimpleDateFormat("dd/MM/yyyy");
     private final NumberFormat CURRENCY_FORMATTER = NumberFormat.getCurrencyInstance(new Locale("vi", "VN"));
     private FormNVvaQL parentForm;
+
     /**
      * Creates new form TK_KhachHang
      */
@@ -38,14 +38,12 @@ public class TK_KhachHang extends javax.swing.JFrame {
         } catch (Exception ex) {
             System.err.println("Không thể khởi động FlatLaf!");
         }
-        
-        initComponents(); // Khởi tạo giao diện
-        this.setLocationRelativeTo(null); // Căn giữa
-        
-        // Vô hiệu hóa chỉnh sửa bảng
-        jTable1.setEnabled(false); 
-        
-        // Tải dữ liệu ngay khi mở form
+
+        initComponents();
+        this.setLocationRelativeTo(null);
+
+        jTable1.setEnabled(false);
+
         loadStatistics();
     }
 
@@ -56,100 +54,89 @@ public class TK_KhachHang extends javax.swing.JFrame {
         Session session = null;
         try {
             session = HibernateUtil.getSessionFactory().openSession();
-            
-            // 1. Tải dữ liệu Bảng Khách Hàng (Kết hợp Customer và User)
+
             loadCustomerTable(session);
-            
-            // 2. Tải Tổng Doanh Thu (từ Score)
+
             loadTotalRevenue(session);
-            
-            // 3. Tải Tổng Thuốc Đã Bán (từ PrescriptionDetail)
+
             loadTotalMedicinesSold(session);
-            
+
         } catch (Exception e) {
             e.printStackTrace();
             JOptionPane.showMessageDialog(this, "Lỗi khi tải dữ liệu thống kê: " + e.getMessage(), "Lỗi", JOptionPane.ERROR_MESSAGE);
         } finally {
-            if (session != null) session.close();
+            if (session != null) {
+                session.close();
+            }
         }
     }
-    
-    /**
-     * Tải dữ liệu vào jTable1
-     * Sử dụng HQL JOIN FETCH để lấy thông tin User cùng lúc
-     */
+
     private void loadCustomerTable(Session session) {
-        // HQL: Lấy Customer (c) và tự động lấy User (c.user) liên quan
+
         Query<Customer> query = session.createQuery("FROM Customer c JOIN FETCH c.user", Customer.class);
         List<Customer> customerList = query.list();
-        
-        // Chuẩn bị mô hình bảng
+
         DefaultTableModel model = (DefaultTableModel) jTable1.getModel();
-        model.setRowCount(0); // Xóa tất cả các hàng cũ
-        
-        // Định dạng ngày tháng (nếu có)
+        model.setRowCount(0);
+
         String chuaCapNhat = "Chưa cập nhật";
-        
+
         for (Customer c : customerList) {
             String ngaySinh = (c.getDateOfBirth() != null) ? DATE_FORMAT.format(c.getDateOfBirth()) : chuaCapNhat;
-            
-            Object[] row = new Object[] {
-                c.getPatientID(), // ID (từ Customer)
-                c.getUser().getFullName(), // Tên (từ User)
-                ngaySinh, // Ngày sinh (từ Customer)
-                c.getGender() != null ? c.getGender() : chuaCapNhat, // Giới tính
-                c.getAddress() != null ? c.getAddress() : chuaCapNhat, // Địa chỉ
-                c.getPhone() != null ? c.getPhone() : chuaCapNhat // SĐT
+
+            Object[] row = new Object[]{
+                c.getPatientID(),
+                c.getUser().getFullName(),
+                ngaySinh,
+                c.getGender() != null ? c.getGender() : chuaCapNhat,
+                c.getAddress() != null ? c.getAddress() : chuaCapNhat,
+                c.getPhone() != null ? c.getPhone() : chuaCapNhat
             };
             model.addRow(row);
         }
     }
-    
+
     /**
      * Tải tổng doanh thu (jLabel3) từ bảng Score
      */
     private void loadTotalRevenue(Session session) {
         try {
-            // Tính tổng (SUM) của cột TotalSpent trong bảng Score
-            // Kiểu trả về là BigDecimal
+
             BigDecimal totalRevenue = session.createQuery(
                     "SELECT SUM(s.totalSpent) FROM Score s", BigDecimal.class
             ).uniqueResult();
-            
+
             if (totalRevenue == null) {
-                totalRevenue = BigDecimal.ZERO; // Nếu bảng rỗng
+                totalRevenue = BigDecimal.ZERO;
             }
-            
-            jLabel3.setText(CURRENCY_FORMATTER.format(totalRevenue)); // Hiển thị
-            
+
+            jLabel3.setText(CURRENCY_FORMATTER.format(totalRevenue));
+
         } catch (Exception e) {
             jLabel3.setText("Lỗi");
             System.err.println("Lỗi tính tổng doanh thu: " + e.getMessage());
         }
     }
-    
-    /**
-     * Tải tổng số lượng thuốc đã bán (jLabel5) từ PrescriptionDetail
-     */
+
     private void loadTotalMedicinesSold(Session session) {
         try {
-            // Tính tổng (SUM) của cột Quantity.
-            // Kiểu trả về có thể là Long (vì SUM(INT) thường trả về BIGINT)
+
             Long totalItems = session.createQuery(
                     "SELECT SUM(pd.Quantity) FROM PrescriptionDetail pd", Long.class
             ).uniqueResult();
-            
+
             if (totalItems == null) {
-                totalItems = 0L; // Nếu bảng rỗng
+                totalItems = 0L;
             }
-            
-            jLabel5.setText(String.valueOf(totalItems) + " (viên/chai)"); // Hiển thị
-            
+
+            jLabel5.setText(String.valueOf(totalItems) + " (viên/chai)");
+
         } catch (Exception e) {
             jLabel5.setText("Lỗi");
             System.err.println("Lỗi tính tổng thuốc: " + e.getMessage());
         }
     }
+
     @SuppressWarnings("unchecked")
     // <editor-fold defaultstate="collapsed" desc="Generated Code">//GEN-BEGIN:initComponents
     private void initComponents() {
@@ -252,12 +239,11 @@ public class TK_KhachHang extends javax.swing.JFrame {
     }// </editor-fold>//GEN-END:initComponents
 
     private void bt_ThoatActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_bt_ThoatActionPerformed
-       this.dispose(); 
+        this.dispose();
         if (parentForm != null) {
-            parentForm.setVisible(true); 
+            parentForm.setVisible(true);
         }
     }//GEN-LAST:event_bt_ThoatActionPerformed
-
 
     // Variables declaration - do not modify//GEN-BEGIN:variables
     private javax.swing.JButton bt_Thoat;

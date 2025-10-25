@@ -9,26 +9,26 @@ public class Prescription {
 
     @Id
     @GeneratedValue(strategy = GenerationType.IDENTITY)
-    @Column(name = "PrescriptionID") // Thêm @Column cho rõ ràng
-    private int prescriptionID; // Đổi tên biến theo convention
+    @Column(name = "PrescriptionID") 
+    private int prescriptionID; 
 
-    // Giữ nguyên mối quan hệ với MedicalRecord
-    @ManyToOne(fetch = FetchType.LAZY) // Thêm LAZY fetching
+    
+    @ManyToOne(fetch = FetchType.LAZY) 
     @JoinColumn(name = "RecordID", nullable = false)
-    private MedicalRecord medicalRecord; // Đổi tên biến theo convention
+    private MedicalRecord medicalRecord; 
 
-    // << THÊM MỚI: Mối quan hệ với Customer >>
-    @ManyToOne(fetch = FetchType.LAZY) // Nhiều đơn thuốc cho một khách hàng
-    @JoinColumn(name = "PatientID", nullable = false) // Liên kết qua cột PatientID
-    private Customer customer; // Tham chiếu đến Customer
+    
+    @ManyToOne(fetch = FetchType.LAZY) 
+    @JoinColumn(name = "PatientID", nullable = false) 
+    private Customer customer; 
 
     @Temporal(TemporalType.TIMESTAMP)
-    @Column(name = "CreatedAt") // Thêm @Column
-    private Date createdAt; // Đổi tên biến theo convention
+    @Column(name = "CreatedAt") 
+    private Date createdAt; 
     public Prescription() {
     }
 
-    // ===== Getter & Setter =====
+    
 
     public int getPrescriptionID() {
         return prescriptionID;
@@ -38,15 +38,15 @@ public class Prescription {
         this.prescriptionID = prescriptionID;
     }
 
-    public MedicalRecord getMedicalRecord() { // Đổi tên getter
+    public MedicalRecord getMedicalRecord() { 
         return medicalRecord;
     }
 
-    public void setMedicalRecord(MedicalRecord medicalRecord) { // Đổi tên setter
+    public void setMedicalRecord(MedicalRecord medicalRecord) { 
         this.medicalRecord = medicalRecord;
     }
 
-    // << THÊM GETTER/SETTER CHO CUSTOMER >>
+    
     public Customer getCustomer() {
         return customer;
     }

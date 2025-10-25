@@ -1,15 +1,14 @@
 /*
- * Click nbfs://nbhost/SystemFileSystem/Templates/Licenses/license-default.txt to change this license
- * Click nbfs://nbhost/SystemFileSystem/Templates/GUIForms/JFrame.java to edit this template
+ * Click nbfs:
+ * Click nbfs:
  */
 package com.mycompany.doanjava;
 
 import com.mycompany.doanjava.model.Score;
-import com.mycompany.doanjava.model.Staff; 
+import com.mycompany.doanjava.model.Staff;
 import com.mycompany.doanjava.model.User;
 import com.mycompany.doanjava.util.HibernateUtil;
 
-// Import thư viện
 import java.awt.BorderLayout;
 import java.awt.Color;
 import java.awt.Dimension;
@@ -23,7 +22,7 @@ import java.util.List;
 import java.util.Locale;
 import javax.swing.ImageIcon;
 import javax.swing.JLabel;
-import javax.swing.JOptionPane; 
+import javax.swing.JOptionPane;
 import javax.swing.JPanel;
 import javax.swing.SwingConstants;
 import org.hibernate.Session;
@@ -33,6 +32,7 @@ import org.jfree.chart.ChartPanel;
 import org.jfree.chart.JFreeChart;
 import org.jfree.chart.plot.PiePlot;
 import org.jfree.data.general.DefaultPieDataset;
+
 /**
  *
  * @author USER
@@ -40,8 +40,9 @@ import org.jfree.data.general.DefaultPieDataset;
 public class FormNVvaQL extends javax.swing.JFrame {
 
     private User loggedInUser;
-    private Staff currentStaff;       
+    private Staff currentStaff;
     private final NumberFormat CURRENCY_FORMATTER = NumberFormat.getCurrencyInstance(new Locale("vi", "VN"));
+
     public FormNVvaQL(User loggedInUser) {
         try {
             com.formdev.flatlaf.FlatLightLaf.setup();
@@ -49,49 +50,44 @@ public class FormNVvaQL extends javax.swing.JFrame {
         } catch (Exception ex) {
             System.err.println("Không thể khởi động FlatLaf!");
         }
-        
+
         this.loggedInUser = loggedInUser;
         initComponents();
-        this.setLocationRelativeTo(null); // Căn giữa
-        
-        loadStaffInfo(); // Tải thông tin
-        hienThiBieuDo(); // Tải biểu đồ
-        hienThiTopKhachHang(); // Tải Top 5
-    }
+        this.setLocationRelativeTo(null);
 
-    // << SỬA: Hàm này không cần constructor rỗng, xóa đi >>
-    // public FormNVvaQL() { ... }
+        loadStaffInfo();
+        hienThiBieuDo();
+        hienThiTopKhachHang();
+    }
 
     private void loadStaffInfo() {
         Session session = null;
         String chuaCapNhat = "chưa cập nhật";
-        
-        // 1. Tải thông tin cơ bản từ User
+
         lbl_Ten.setText(loggedInUser.getFullName() != null ? loggedInUser.getFullName() : chuaCapNhat);
         lbl_Email.setText(loggedInUser.getEmail() != null ? loggedInUser.getEmail() : chuaCapNhat);
         lbl_ChucVu.setText(loggedInUser.getRole() != null ? loggedInUser.getRole() : "N/A");
 
-        // 2. Tải thông tin chi tiết từ Staff
         try {
             session = HibernateUtil.getSessionFactory().openSession();
             currentStaff = session.createQuery("FROM Staff s WHERE s.user.userID = :userId", Staff.class)
-                                  .setParameter("userId", loggedInUser.getUserID())
-                                  .uniqueResult();
-            
+                    .setParameter("userId", loggedInUser.getUserID())
+                    .uniqueResult();
+
         } catch (Exception e) {
             e.printStackTrace();
             JOptionPane.showMessageDialog(this, "Lỗi khi tải thông tin nhân viên: " + e.getMessage());
         } finally {
-            if (session != null) session.close();
+            if (session != null) {
+                session.close();
+            }
         }
 
-        // 3. Cập nhật giao diện
         if (currentStaff != null) {
             lbl_SoDienThoat.setText(currentStaff.getPhone() != null && !currentStaff.getPhone().isEmpty() ? currentStaff.getPhone() : chuaCapNhat);
             lbl_Gender.setText(currentStaff.getGender() != null && !currentStaff.getGender().isEmpty() ? currentStaff.getGender() : chuaCapNhat);
             lbl_DiaChi.setText(currentStaff.getAddress() != null && !currentStaff.getAddress().isEmpty() ? currentStaff.getAddress() : chuaCapNhat);
-            
-            // 4. Tải Avatar
+
             loadStaffAvatar(currentStaff.getAvatar());
         } else {
             lbl_SoDienThoat.setText(chuaCapNhat);
@@ -101,25 +97,25 @@ public class FormNVvaQL extends javax.swing.JFrame {
             System.err.println("Không tìm thấy thông tin Staff cho UserID: " + loggedInUser.getUserID());
         }
     }
-    
-    // Hàm này đã ĐÚNG (đọc từ AvatarNhanVien)
+
     private void loadStaffAvatar(String avatarFileName) {
         if (avatarFileName == null || avatarFileName.trim().isEmpty()) {
-            setDefaultAvatar(); 
+            setDefaultAvatar();
             return;
         }
         try {
             URL avatarUrl = null;
             try {
                 File jarDir = new File(MainKhachHang.class.getProtectionDomain().getCodeSource().getLocation().toURI()).getParentFile();
-                File avatarFile = new File(jarDir, "AvatarNhanVien" + File.separator + avatarFileName); 
+                File avatarFile = new File(jarDir, "AvatarNhanVien" + File.separator + avatarFileName);
                 if (avatarFile.exists() && avatarFile.isFile()) {
                     avatarUrl = avatarFile.toURI().toURL();
                 }
-            } catch (Exception e) { /* Bỏ qua */ }
+            } catch (Exception e) {
+                /* Bỏ qua */ }
 
             if (avatarUrl == null) {
-                avatarUrl = getClass().getResource("/AvatarNhanVien/" + avatarFileName); 
+                avatarUrl = getClass().getResource("/AvatarNhanVien/" + avatarFileName);
             }
 
             if (avatarUrl != null) {
@@ -130,15 +126,14 @@ public class FormNVvaQL extends javax.swing.JFrame {
                 pb_avatar.setImage(img);
                 pb_avatar.setSizeMode(com.mycompany.doanjava.custom.JPictureBox.SizeMode.STRETCH);
             } else {
-                setDefaultAvatar(); 
+                setDefaultAvatar();
                 System.err.println("Không tìm thấy avatar nhân viên: " + avatarFileName);
             }
         } catch (Exception e) {
-            setDefaultAvatar(); 
+            setDefaultAvatar();
         }
     }
 
-    // Hàm này đã ĐÚNG
     private void setDefaultAvatar() {
         try {
             java.net.URL defaultUrl = getClass().getResource("/icon/avatarnull.png");
@@ -156,92 +151,91 @@ public class FormNVvaQL extends javax.swing.JFrame {
             pb_avatar.setImage((Image) null);
         }
     }
-    
-    // Hàm này đã ĐÚNG
+
     private void hienThiBieuDo() {
-    double doanhThu = 0.0;
-    double mucTieu = 100000000.0;
+        double doanhThu = 0.0;
+        double mucTieu = 100000000.0;
 
-    Session session = null;
-    try {
-        session = HibernateUtil.getSessionFactory().openSession();
-        BigDecimal totalRevenue = session.createQuery(
-                "SELECT SUM(s.totalSpent) FROM Score s", BigDecimal.class
-        ).uniqueResult();
+        Session session = null;
+        try {
+            session = HibernateUtil.getSessionFactory().openSession();
+            BigDecimal totalRevenue = session.createQuery(
+                    "SELECT SUM(s.totalSpent) FROM Score s", BigDecimal.class
+            ).uniqueResult();
 
-        if (totalRevenue != null) {
-            doanhThu = totalRevenue.doubleValue();
+            if (totalRevenue != null) {
+                doanhThu = totalRevenue.doubleValue();
+            }
+
+        } catch (Exception e) {
+            e.printStackTrace();
+            JOptionPane.showMessageDialog(this, "Lỗi khi tải dữ liệu doanh thu: " + e.getMessage());
+        } finally {
+            if (session != null) {
+                session.close();
+            }
         }
 
-    } catch (Exception e) {
-        e.printStackTrace();
-        JOptionPane.showMessageDialog(this, "Lỗi khi tải dữ liệu doanh thu: " + e.getMessage());
-    } finally {
-        if (session != null) session.close();
+        double phanTramDatDuoc = (doanhThu / mucTieu) * 100;
+        double conLai = Math.max(0, mucTieu - doanhThu);
+
+        DefaultPieDataset dataset = new DefaultPieDataset();
+        dataset.setValue("Doanh thu", doanhThu);
+        dataset.setValue("Còn lại", conLai);
+
+        JFreeChart chart = ChartFactory.createPieChart(
+                "Tiến độ doanh thu (Mục tiêu: 100 Tr VNĐ)",
+                dataset, false, true, false
+        );
+
+        PiePlot plot = (PiePlot) chart.getPlot();
+        plot.setSectionPaint("Doanh thu", new Color(46, 204, 113));
+        plot.setSectionPaint("Còn lại", new Color(230, 230, 230));
+        plot.setSimpleLabels(true);
+        plot.setCircular(true);
+        plot.setLabelFont(new Font("Segoe UI", Font.PLAIN, 13));
+        plot.setLabelGap(0.02);
+        plot.setExplodePercent("Doanh thu", 0.04);
+
+        chart.getTitle().setFont(new Font("Segoe UI", Font.BOLD, 16));
+        chart.setBackgroundPaint(new Color(245, 245, 245));
+
+        ChartPanel chartPanel = new ChartPanel(chart);
+        chartPanel.setMouseWheelEnabled(true);
+        chartPanel.setPreferredSize(new Dimension(panel_BieuDo.getWidth(), panel_BieuDo.getHeight()));
+        chartPanel.setOpaque(false);
+
+        JLabel lblThongTin = new JLabel(String.format(
+                "<html><div style='text-align:center;'>"
+                + "<b>Mục tiêu:</b> %s&nbsp;&nbsp;&nbsp;"
+                + "<b>Doanh thu:</b> %s&nbsp;&nbsp;&nbsp;"
+                + "<b>Đạt:</b> %.1f%%</div></html>",
+                CURRENCY_FORMATTER.format(mucTieu),
+                CURRENCY_FORMATTER.format(doanhThu),
+                phanTramDatDuoc
+        ));
+        lblThongTin.setFont(new Font("Segoe UI", Font.PLAIN, 14));
+        lblThongTin.setHorizontalAlignment(SwingConstants.CENTER);
+
+        JPanel thongTinPanel = new JPanel(new BorderLayout());
+        thongTinPanel.setBackground(Color.WHITE);
+        thongTinPanel.add(lblThongTin, BorderLayout.CENTER);
+
+        JPanel mainPanel = new JPanel(new BorderLayout());
+        mainPanel.add(chartPanel, BorderLayout.CENTER);
+        mainPanel.add(thongTinPanel, BorderLayout.SOUTH);
+
+        panel_BieuDo.removeAll();
+        panel_BieuDo.setLayout(new BorderLayout());
+        panel_BieuDo.add(mainPanel, BorderLayout.CENTER);
+        panel_BieuDo.revalidate();
+        panel_BieuDo.repaint();
     }
 
-    double phanTramDatDuoc = (doanhThu / mucTieu) * 100;
-    double conLai = Math.max(0, mucTieu - doanhThu);
-
-    DefaultPieDataset dataset = new DefaultPieDataset();
-    dataset.setValue("Doanh thu", doanhThu);
-    dataset.setValue("Còn lại", conLai);
-
-    JFreeChart chart = ChartFactory.createPieChart(
-            "Tiến độ doanh thu (Mục tiêu: 100 Tr VNĐ)",
-            dataset, false, true, false
-    );
-
-    PiePlot plot = (PiePlot) chart.getPlot();
-    plot.setSectionPaint("Doanh thu", new Color(46, 204, 113));
-    plot.setSectionPaint("Còn lại", new Color(230, 230, 230));
-    plot.setSimpleLabels(true);
-    plot.setCircular(true);
-    plot.setLabelFont(new Font("Segoe UI", Font.PLAIN, 13));
-    plot.setLabelGap(0.02);
-    plot.setExplodePercent("Doanh thu", 0.04);
-
-    chart.getTitle().setFont(new Font("Segoe UI", Font.BOLD, 16));
-    chart.setBackgroundPaint(new Color(245, 245, 245));
-
-    ChartPanel chartPanel = new ChartPanel(chart);
-    chartPanel.setMouseWheelEnabled(true);
-    chartPanel.setPreferredSize(new Dimension(panel_BieuDo.getWidth(), panel_BieuDo.getHeight()));
-    chartPanel.setOpaque(false);
-
-    JLabel lblThongTin = new JLabel(String.format(
-            "<html><div style='text-align:center;'>"
-            + "<b>Mục tiêu:</b> %s&nbsp;&nbsp;&nbsp;"
-            + "<b>Doanh thu:</b> %s&nbsp;&nbsp;&nbsp;"
-            + "<b>Đạt:</b> %.1f%%</div></html>",
-            CURRENCY_FORMATTER.format(mucTieu),
-            CURRENCY_FORMATTER.format(doanhThu),
-            phanTramDatDuoc
-    ));
-    lblThongTin.setFont(new Font("Segoe UI", Font.PLAIN, 14));
-    lblThongTin.setHorizontalAlignment(SwingConstants.CENTER);
-
-    JPanel thongTinPanel = new JPanel(new BorderLayout());
-    thongTinPanel.setBackground(Color.WHITE);
-    thongTinPanel.add(lblThongTin, BorderLayout.CENTER);
-
-    JPanel mainPanel = new JPanel(new BorderLayout());
-    mainPanel.add(chartPanel, BorderLayout.CENTER);
-    mainPanel.add(thongTinPanel, BorderLayout.SOUTH);
-
-    panel_BieuDo.removeAll();
-    panel_BieuDo.setLayout(new BorderLayout());
-    panel_BieuDo.add(mainPanel, BorderLayout.CENTER);
-    panel_BieuDo.revalidate();
-    panel_BieuDo.repaint();
-}
-
-    // Hàm này đã ĐÚNG
     public void refreshStaffInfoIfNeeded() {
-        loadStaffInfo(); 
+        loadStaffInfo();
     }
-    
-    // Hàm này đã ĐÚNG
+
     private void hienThiTopKhachHang() {
         JLabel[] topLabels = {lb_KhachHang1, lb_KhachHang2, lb_KhachHang3, lb_KhachHang4, lb_KhachHang5};
         Session session = null;
@@ -263,11 +257,14 @@ public class FormNVvaQL extends javax.swing.JFrame {
                 }
             }
         } catch (Exception e) {
-            // ... (xử lý lỗi)
+
         } finally {
-            if (session != null) session.close();
+            if (session != null) {
+                session.close();
+            }
         }
     }
+
     @SuppressWarnings("unchecked")
     // <editor-fold defaultstate="collapsed" desc="Generated Code">//GEN-BEGIN:initComponents
     private void initComponents() {
@@ -664,55 +661,55 @@ public class FormNVvaQL extends javax.swing.JFrame {
     }// </editor-fold>//GEN-END:initComponents
 
     private void formWindowOpened(java.awt.event.WindowEvent evt) {//GEN-FIRST:event_formWindowOpened
-          jPictureBox1.setSizeMode(com.mycompany.doanjava.custom.JPictureBox.SizeMode.STRETCH);
-         URL url = getClass().getResource("/Picture/logoSunLight.jpg");
-    System.out.println("URL ảnh: " + url);
-    if (url != null) {
-        jPictureBox1.setImage(new javax.swing.ImageIcon(url).getImage());
-    } else {
-        System.out.println(" Không tìm thấy ảnh!");
-    }
+        jPictureBox1.setSizeMode(com.mycompany.doanjava.custom.JPictureBox.SizeMode.STRETCH);
+        URL url = getClass().getResource("/Picture/logoSunLight.jpg");
+        System.out.println("URL ảnh: " + url);
+        if (url != null) {
+            jPictureBox1.setImage(new javax.swing.ImageIcon(url).getImage());
+        } else {
+            System.out.println(" Không tìm thấy ảnh!");
+        }
     }//GEN-LAST:event_formWindowOpened
 
     private void bt_ThongKeKhachHangActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_bt_ThongKeKhachHangActionPerformed
-        TK_KhachHang kh = new TK_KhachHang(this); 
+        TK_KhachHang kh = new TK_KhachHang(this);
         kh.setVisible(true);
-       this.setVisible(false);
+        this.setVisible(false);
     }//GEN-LAST:event_bt_ThongKeKhachHangActionPerformed
 
     private void bt_CaiDatHoSoActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_bt_CaiDatHoSoActionPerformed
-       StaffProfileSetting pf = new StaffProfileSetting(this, loggedInUser);
+        StaffProfileSetting pf = new StaffProfileSetting(this, loggedInUser);
         pf.setVisible(true);
-        this.setVisible(false);    
+        this.setVisible(false);
     }//GEN-LAST:event_bt_CaiDatHoSoActionPerformed
 
     private void bt_XemDanhGiaActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_bt_XemDanhGiaActionPerformed
-         TK_DanhGia kh = new TK_DanhGia(this); 
+        TK_DanhGia kh = new TK_DanhGia(this);
         kh.setVisible(true);
-       this.setVisible(false);
+        this.setVisible(false);
     }//GEN-LAST:event_bt_XemDanhGiaActionPerformed
 
     private void bt_QuanLyNguoiDungActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_bt_QuanLyNguoiDungActionPerformed
-       if (loggedInUser != null && "QuanLy".equals(loggedInUser.getRole())) {
-        QL_NguoiDung kh = new QL_NguoiDung(this);
-        kh.setVisible(true);
-        this.setVisible(false);
-    } else {
-        JOptionPane.showMessageDialog(this, 
-                "Bạn không có quyền truy cập chức năng này!", 
-                "Truy Cập Bị Từ Chối", 
-                JOptionPane.WARNING_MESSAGE);
-    }
+        if (loggedInUser != null && "QuanLy".equals(loggedInUser.getRole())) {
+            QL_NguoiDung kh = new QL_NguoiDung(this);
+            kh.setVisible(true);
+            this.setVisible(false);
+        } else {
+            JOptionPane.showMessageDialog(this,
+                    "Bạn không có quyền truy cập chức năng này!",
+                    "Truy Cập Bị Từ Chối",
+                    JOptionPane.WARNING_MESSAGE);
+        }
     }//GEN-LAST:event_bt_QuanLyNguoiDungActionPerformed
 
     private void bt_QuanLySanPhamActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_bt_QuanLySanPhamActionPerformed
-       QL_SanPham ql = new QL_SanPham(this); 
-      ql.setVisible(true);
-      this.setVisible(false);
+        QL_SanPham ql = new QL_SanPham(this);
+        ql.setVisible(true);
+        this.setVisible(false);
     }//GEN-LAST:event_bt_QuanLySanPhamActionPerformed
 
     private void jLabel15MouseClicked(java.awt.event.MouseEvent evt) {//GEN-FIRST:event_jLabel15MouseClicked
-        LoginChinh lg=new LoginChinh();
+        LoginChinh lg = new LoginChinh();
         lg.setVisible(true);
         this.dispose();
     }//GEN-LAST:event_jLabel15MouseClicked

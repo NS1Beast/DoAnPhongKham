@@ -1,6 +1,6 @@
 /*
- * Click nbfs://nbhost/SystemFileSystem/Templates/Licenses/license-default.txt to change this license
- * Click nbfs://nbhost/SystemFileSystem/Templates/GUIForms/JFrame.java to edit this template
+ * Click nbfs:
+ * Click nbfs:
  */
 package com.mycompany.doanjava;
 
@@ -24,152 +24,150 @@ import javax.swing.BoxLayout;
 import javax.swing.JOptionPane;
 import javax.swing.JScrollPane;
 import org.hibernate.Session;
+
 /**
  *
  * @author USER
  */
 public class Pharmacy extends javax.swing.JFrame {
-    // --- Biến toàn cục ---
-    private MainKhachHang parentForm; // Form cha (MainKhachHang)
+
+    private MainKhachHang parentForm;
     private User currentUser;
     private Customer currentCustomer;
-    
-    // Dùng Map để quản lý giỏ hàng (MedicineID -> Control trong giỏ)
+
     private Map<Integer, CartItemControl> cart = new HashMap<>();
-    
+
     private BigDecimal originalTotal = BigDecimal.ZERO;
     private BigDecimal discountedTotal = BigDecimal.ZERO;
     private Voucher appliedVoucher = null;
-    
-    // Định dạng tiền tệ
+
     private final Locale VIETNAM = new Locale("vi", "VN");
     private final NumberFormat CURRENCY_FORMATTER = NumberFormat.getCurrencyInstance(VIETNAM);
-    
-    // Thêm JScrollPane cho giỏ hàng
+
     private JScrollPane scrollPaneCart;
+
     public Pharmacy(MainKhachHang parent, User user) {
         this.parentForm = parent;
         this.currentUser = user;
-        
-        initComponents(); // Gọi hàm của NetBeans trước
-        this.setLocationRelativeTo(null); // Căn giữa
-        
-        // --- Cài đặt Layout bằng code ---
-        // 1. Đặt layout cho panel danh sách thuốc
+
+        initComponents();
+        this.setLocationRelativeTo(null);
+
         pnlMedicineList.setLayout(new BoxLayout(pnlMedicineList, BoxLayout.Y_AXIS));
-        
-        // 2. Đặt layout cho panel giỏ hàng (panel_ListMua)
+
         panel_ListMua.setLayout(new BoxLayout(panel_ListMua, BoxLayout.Y_AXIS));
-        
-        // Tải dữ liệu
+
         loadMedicines();
-        loadCustomerData(); // Tải thông tin SĐT/Địa chỉ
-        
-        // Cài đặt sự kiện cho các nút
+        loadCustomerData();
+
         setupActionListeners();
     }
-       private void loadMedicines() {
+
+    private void loadMedicines() {
         Session session = null;
         try {
             session = HibernateUtil.getSessionFactory().openSession();
             List<Medicine> medicineList = session.createQuery("FROM Medicine", Medicine.class).list();
             pnlMedicineList.removeAll();
-            
+
             for (Medicine med : medicineList) {
                 MedicineControl medControl = new MedicineControl(med, this);
                 pnlMedicineList.add(medControl);
                 pnlMedicineList.add(javax.swing.Box.createRigidArea(new Dimension(0, 5)));
             }
-            
+
             pnlMedicineList.revalidate();
             pnlMedicineList.repaint();
         } catch (Exception e) {
             e.printStackTrace();
             JOptionPane.showMessageDialog(this, "Lỗi khi tải danh sách thuốc: " + e.getMessage());
         } finally {
-            if (session != null) session.close();
+            if (session != null) {
+                session.close();
+            }
         }
     }
-       private void loadCustomerData() {
+
+    private void loadCustomerData() {
         Session session = null;
         try {
             session = HibernateUtil.getSessionFactory().openSession();
             currentCustomer = session.createQuery("FROM Customer c WHERE c.user.userID = :userId", Customer.class)
-                                     .setParameter("userId", currentUser.getUserID())
-                                     .uniqueResult();
+                    .setParameter("userId", currentUser.getUserID())
+                    .uniqueResult();
         } catch (Exception e) {
             e.printStackTrace();
             JOptionPane.showMessageDialog(this, "Lỗi khi tải thông tin khách hàng.");
         } finally {
-            if (session != null) session.close();
+            if (session != null) {
+                session.close();
+            }
         }
     }
-       public void addToCart(Medicine med, int quantity) {
-        if (quantity <= 0) return;
 
-        // 1. Kiểm tra xem thuốc đã có trong giỏ hàng (Map) chưa
+    public void addToCart(Medicine med, int quantity) {
+        if (quantity <= 0) {
+            return;
+        }
+
         if (cart.containsKey(med.getMedicineID())) {
-            // Nếu có, chỉ cập nhật số lượng
+
             CartItemControl existingItem = cart.get(med.getMedicineID());
             existingItem.updateQuantity(quantity);
         } else {
-            // Nếu chưa có, tạo control mới
+
             CartItemControl newItem = new CartItemControl(med, quantity, this);
-            panel_ListMua.add(newItem); // Thêm vào panel
-            cart.put(med.getMedicineID(), newItem); // Thêm vào Map
+            panel_ListMua.add(newItem);
+            cart.put(med.getMedicineID(), newItem);
         }
 
-        // Cập nhật lại giao diện panel giỏ hàng
         panel_ListMua.revalidate();
         panel_ListMua.repaint();
-        
-        // Tính lại tổng tiền
+
         updateTotalPrice();
     }
-       public void removeFromCart(CartItemControl item) {
-        panel_ListMua.remove(item); // Xóa khỏi panel
-        cart.remove(item.getMedicineID()); // Xóa khỏi Map
+
+    public void removeFromCart(CartItemControl item) {
+        panel_ListMua.remove(item);
+        cart.remove(item.getMedicineID());
 
         panel_ListMua.revalidate();
         panel_ListMua.repaint();
-        
-        updateTotalPrice(); // Tính lại tổng tiền
+
+        updateTotalPrice();
     }
-       private void updateTotalPrice() {
-        originalTotal = BigDecimal.ZERO; // Reset tổng
-        
-        // Tính tổng tiền gốc
+
+    private void updateTotalPrice() {
+        originalTotal = BigDecimal.ZERO;
+
         for (CartItemControl item : cart.values()) {
             originalTotal = originalTotal.add(item.getSubtotal());
         }
 
-        // Áp dụng voucher nếu có
         if (appliedVoucher != null) {
             BigDecimal discountPercent = new BigDecimal(appliedVoucher.getMucGiam()).divide(new BigDecimal(100));
             BigDecimal discountAmount = originalTotal.multiply(discountPercent);
             discountedTotal = originalTotal.subtract(discountAmount);
         } else {
-            discountedTotal = originalTotal; 
+            discountedTotal = originalTotal;
         }
 
-        // Hiển thị tổng tiền đã giảm (hoặc gốc nếu ko có voucher)
         txt_TongGia.setText(CURRENCY_FORMATTER.format(discountedTotal));
     }
-       private void setupActionListeners() {
-        
-        // Nút Áp Dụng Mã
+
+    private void setupActionListeners() {
+
         bt_ApDungMa.addActionListener(e -> applyVoucher());
-        
-        // Nút Thoát
+
         bt_Thoat.addActionListener(e -> {
             this.dispose();
             parentForm.setVisible(true);
         });
-        
-        // Nút Thanh Toán
+
         bt_ThanhToan.addActionListener(e -> proceedToCheckout());
     }
-       private void applyVoucher() {
+
+    private void applyVoucher() {
         String code = txt_Voucher.getText().trim();
         if (code.isEmpty()) {
             JOptionPane.showMessageDialog(this, "Vui lòng nhập mã voucher.");
@@ -180,19 +178,19 @@ public class Pharmacy extends javax.swing.JFrame {
         try {
             session = HibernateUtil.getSessionFactory().openSession();
             Voucher voucher = session.createQuery(
-            "FROM Voucher v WHERE v.maVoucher = :code AND v.luotSuDung > 0 AND v.ngayHetHan >= :today", 
-            Voucher.class
+                    "FROM Voucher v WHERE v.maVoucher = :code AND v.luotSuDung > 0 AND v.ngayHetHan >= :today",
+                    Voucher.class
             )
-            .setParameter("code", code)
-            .setParameter("today", LocalDate.now()) // Lấy ngày hiện tại
-            .uniqueResult();
+                    .setParameter("code", code)
+                    .setParameter("today", LocalDate.now())
+                    .uniqueResult();
 
             if (voucher != null) {
                 appliedVoucher = voucher;
                 JOptionPane.showMessageDialog(this, "Áp dụng mã giảm giá " + voucher.getMucGiam() + "% thành công!");
             } else {
                 appliedVoucher = null;
-                txt_Voucher.setText(""); // Xóa mã không hợp lệ
+                txt_Voucher.setText("");
                 JOptionPane.showMessageDialog(this, "Mã voucher không hợp lệ hoặc đã hết hạn.");
             }
         } catch (Exception e) {
@@ -200,49 +198,53 @@ public class Pharmacy extends javax.swing.JFrame {
             appliedVoucher = null;
             JOptionPane.showMessageDialog(this, "Lỗi khi kiểm tra voucher.");
         } finally {
-            if (session != null) session.close();
+            if (session != null) {
+                session.close();
+            }
         }
-        
-        updateTotalPrice(); // Cập nhật lại tổng tiền (dù thành công hay thất bại)
+
+        updateTotalPrice();
     }
-       private void proceedToCheckout() {
-        // 1. Kiểm tra giỏ hàng có rỗng không
+
+    private void proceedToCheckout() {
+
         if (cart.isEmpty()) {
             JOptionPane.showMessageDialog(this, "Giỏ hàng của bạn đang trống!");
             return;
         }
-        if (currentCustomer == null || 
-            currentCustomer.getPhone() == null || currentCustomer.getPhone().trim().isEmpty() ||
-            currentCustomer.getAddress() == null || currentCustomer.getAddress().trim().isEmpty()) {
-            
-            int choice = JOptionPane.showConfirmDialog(this, 
-                "Vui lòng cập nhật Số điện thoại và Địa chỉ trước khi thanh toán.\nBạn có muốn cập nhật thông tin cá nhân ngay bây giờ không?", 
-                "Thiếu Thông Tin", 
-                JOptionPane.YES_NO_OPTION,
-                JOptionPane.WARNING_MESSAGE);
-            
+        if (currentCustomer == null
+                || currentCustomer.getPhone() == null || currentCustomer.getPhone().trim().isEmpty()
+                || currentCustomer.getAddress() == null || currentCustomer.getAddress().trim().isEmpty()) {
+
+            int choice = JOptionPane.showConfirmDialog(this,
+                    "Vui lòng cập nhật Số điện thoại và Địa chỉ trước khi thanh toán.\nBạn có muốn cập nhật thông tin cá nhân ngay bây giờ không?",
+                    "Thiếu Thông Tin",
+                    JOptionPane.YES_NO_OPTION,
+                    JOptionPane.WARNING_MESSAGE);
+
             if (choice == JOptionPane.YES_OPTION) {
-                 // Tự động mở form ProfileSetting
-                 ProfileSetting pf = new ProfileSetting(this.parentForm, this.currentUser);
-                 pf.setVisible(true);
-                 this.dispose(); // Đóng form Pharmacy
+
+                ProfileSetting pf = new ProfileSetting(this.parentForm, this.currentUser);
+                pf.setVisible(true);
+                this.dispose();
             }
-            return; // Dừng thanh toán
+            return;
         }
         JOptionPane.showMessageDialog(this, "Đủ điều kiện! Chuyển sang Form Thanh Toán .");
         FormThanhToan pf = new FormThanhToan(
-     this,             // 1. parentForm (chính là form Pharmacy này)
-    currentUser,      // 2. Người dùng đang đăng nhập
-    currentCustomer,  // 3. Thông tin khách hàng (đã tải)
-    cart,             // 4. Toàn bộ giỏ hàng
-    originalTotal,    // 5. Tổng tiền gốc
-    discountedTotal,  // 6. Tổng tiền đã giảm
-    appliedVoucher    // 7. Voucher đã áp dụng (có thể là null)
-);
+                this,
+                currentUser,
+                currentCustomer,
+                cart,
+                originalTotal,
+                discountedTotal,
+                appliedVoucher
+        );
 
-pf.setVisible(true); // Hiển thị form thanh toán
-this.setVisible(false); // Ẩn form nhà thuốc
+        pf.setVisible(true);
+        this.setVisible(false);
     }
+
     @SuppressWarnings("unchecked")
     // <editor-fold defaultstate="collapsed" desc="Generated Code">//GEN-BEGIN:initComponents
     private void initComponents() {
@@ -378,17 +380,13 @@ this.setVisible(false); // Ẩn form nhà thuốc
 
         java.awt.EventQueue.invokeLater(new Runnable() {
             public void run() {
-                // << SỬA: Không thể chạy Pharmacy() mà không có User >>
-                // new Pharmacy().setVisible(true); // Lỗi
-                
-                // Để test, phải tạo User giả và MainKhachHang giả
+
                 User dummyUser = new User();
-                dummyUser.setUserID(1); // Cần ID thật để test
+                dummyUser.setUserID(1);
                 dummyUser.setRole("KhachHang");
-                // Giả lập MainKhachHang (nhưng không hiển thị)
-                MainKhachHang dummyParent = new MainKhachHang(dummyUser); 
- 
-                
+
+                MainKhachHang dummyParent = new MainKhachHang(dummyUser);
+
                 new Pharmacy(dummyParent, dummyUser).setVisible(true);
             }
         });

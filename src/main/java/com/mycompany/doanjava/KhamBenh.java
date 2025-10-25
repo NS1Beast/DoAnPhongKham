@@ -1,6 +1,6 @@
 /*
- * Click nbfs://nbhost/SystemFileSystem/Templates/Licenses/license-default.txt to change this license
- * Click nbfs://nbhost/SystemFileSystem/Templates/GUIForms/JFrame.java to edit this template
+ * Click nbfs:
+ * Click nbfs:
  */
 package com.mycompany.doanjava;
 
@@ -29,23 +29,21 @@ public class KhamBenh extends javax.swing.JFrame {
     private User currentUser;
     private Customer currentCustomer;
 
-    // Danh sách để lưu các triệu chứng đã chọn
     private List<String> trieuChungDaChon = new ArrayList<>();
 
-    // Danh sách tất cả các nút triệu chứng
     private List<JButton> symptomButtons = new ArrayList<>();
 
-    public KhamBenh(MainKhachHang parent, User user) { // << SỬA LỖI 1: Sửa tên tham số 'customerr'
+    public KhamBenh(MainKhachHang parent, User user) {
         this.parentForm = parent;
-        this.currentUser = user; 
-        
+        this.currentUser = user;
+
         try {
             com.formdev.flatlaf.FlatLightLaf.setup();
             javax.swing.UIManager.setLookAndFeel(new com.formdev.flatlaf.FlatLightLaf());
         } catch (Exception ex) {
             System.err.println("Không thể khởi động FlatLaf!");
         }
-        
+
         initComponents();
         this.setLocationRelativeTo(null);
         bt_XacNhan.setEnabled(false);
@@ -59,7 +57,7 @@ public class KhamBenh extends javax.swing.JFrame {
      * Constructor rỗng (Dùng cho NetBeans Design và test nhanh)
      */
     public KhamBenh() {
-         try { // Thêm FlatLaf
+        try {
             com.formdev.flatlaf.FlatLightLaf.setup();
             javax.swing.UIManager.setLookAndFeel(new com.formdev.flatlaf.FlatLightLaf());
         } catch (Exception ex) {
@@ -70,25 +68,26 @@ public class KhamBenh extends javax.swing.JFrame {
         addButtonsToList();
         setupSymptomButtonListeners();
     }
+
     private void loadCustomerData() {
         if (currentUser == null) {
             JOptionPane.showMessageDialog(this, "Lỗi: Không có thông tin người dùng.", "Lỗi", JOptionPane.ERROR_MESSAGE);
             bt_XacNhan.setEnabled(false);
             return;
         }
-        
+
         Session session = null;
         try {
             session = HibernateUtil.getSessionFactory().openSession();
-            // Lấy Customer từ UserID
+
             this.currentCustomer = session.createQuery("FROM Customer c WHERE c.user.userID = :userId", Customer.class)
-                                     .setParameter("userId", currentUser.getUserID())
-                                     .uniqueResult();
-            
+                    .setParameter("userId", currentUser.getUserID())
+                    .uniqueResult();
+
             if (this.currentCustomer == null) {
-                 System.err.println("Không tìm thấy thông tin khách hàng cho UserID: " + currentUser.getUserID());
-                 JOptionPane.showMessageDialog(this, "Lỗi: Không tìm thấy thông tin khách hàng liên kết.", "Lỗi", JOptionPane.ERROR_MESSAGE);
-                 bt_XacNhan.setEnabled(false); // Không cho phép xác nhận nếu không có Customer
+                System.err.println("Không tìm thấy thông tin khách hàng cho UserID: " + currentUser.getUserID());
+                JOptionPane.showMessageDialog(this, "Lỗi: Không tìm thấy thông tin khách hàng liên kết.", "Lỗi", JOptionPane.ERROR_MESSAGE);
+                bt_XacNhan.setEnabled(false);
             }
 
         } catch (Exception e) {
@@ -96,10 +95,12 @@ public class KhamBenh extends javax.swing.JFrame {
             JOptionPane.showMessageDialog(this, "Lỗi khi tải thông tin khách hàng: " + e.getMessage());
             bt_XacNhan.setEnabled(false);
         } finally {
-            if (session != null) session.close();
+            if (session != null) {
+                session.close();
+            }
         }
     }
-    
+
     private void addButtonsToList() {
         symptomButtons.add(bt_DauBung);
         symptomButtons.add(bt_NhucDau);
@@ -114,8 +115,7 @@ public class KhamBenh extends javax.swing.JFrame {
         symptomButtons.add(bt_KhoTho);
         symptomButtons.add(bt_KhoTieu);
     }
-    
-    // Gán sự kiện click cho các nút triệu chứng
+
     private void setupSymptomButtonListeners() {
         ActionListener symptomListener = new ActionListener() {
             @Override
@@ -137,16 +137,16 @@ public class KhamBenh extends javax.swing.JFrame {
             button.addActionListener(symptomListener);
         }
     }
-    
-    // Cập nhật nội dung của txt_Benh
+
     private void updateSymptomTextField() {
         String displayText = String.join(", ", trieuChungDaChon);
         txt_Benh.setText(displayText);
-        
+
         boolean hasSymptoms = !trieuChungDaChon.isEmpty();
         bt_XacNhan.setEnabled(hasSymptoms);
         bt_Xoa.setEnabled(hasSymptoms);
     }
+
     @SuppressWarnings("unchecked")
     // <editor-fold defaultstate="collapsed" desc="Generated Code">//GEN-BEGIN:initComponents
     private void initComponents() {
@@ -274,23 +274,20 @@ public class KhamBenh extends javax.swing.JFrame {
     }//GEN-LAST:event_bt_ThoatActionPerformed
 
     private void bt_XoaActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_bt_XoaActionPerformed
-        // Xóa danh sách triệu chứng
+
         trieuChungDaChon.clear();
-        
-        // Đặt lại màu nền cho tất cả các nút
+
         for (JButton button : symptomButtons) {
             button.setBackground(null);
         }
-        
-        // Cập nhật lại text field
+
         updateSymptomTextField();
-        
-        // Xóa kết quả
+
         txt_KetQua.setText("");
     }//GEN-LAST:event_bt_XoaActionPerformed
 
     private void bt_XacNhanActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_bt_XacNhanActionPerformed
-     String ketQuaChuanDoan = "";
+        String ketQuaChuanDoan = "";
         if (trieuChungDaChon.contains("Ho") && trieuChungDaChon.contains("Sổ mũi") && trieuChungDaChon.contains("Nhức đầu") && trieuChungDaChon.contains("Cảm")) {
             ketQuaChuanDoan = "Cảm cúm (Influenza). Nên nghỉ ngơi, uống nhiều nước.";
         } else if (trieuChungDaChon.contains("Ho") && trieuChungDaChon.contains("Sổ mũi") && trieuChungDaChon.contains("Cảm")) {
@@ -319,27 +316,32 @@ public class KhamBenh extends javax.swing.JFrame {
             ketQuaChuanDoan = "Cảm lạnh nặng hoặc dấu hiệu Viêm phổi. Cần đi khám.";
         } else if (trieuChungDaChon.contains("Buồn nôn") && trieuChungDaChon.contains("Nhức đầu")) {
             ketQuaChuanDoan = "Rối loạn tiền đình hoặc Huyết áp thấp.";
-        } else if (trieuChungDaChon.contains("Phát ban") && trieuChungDaChon.contains("Nhức đầu")) { // Sửa "Phat ban"
+        } else if (trieuChungDaChon.contains("Phát ban") && trieuChungDaChon.contains("Nhức đầu")) {
             ketQuaChuanDoan = "Sốt phát ban hoặc Dị ứng thuốc. Cần theo dõi sát.";
         } else if (trieuChungDaChon.size() == 1) {
             String tc = trieuChungDaChon.get(0);
-            if (tc.equals("Ho")) ketQuaChuanDoan = "Viêm họng hoặc kích ứng cổ họng."; // << SỬA LỖI 3: Dùng "Ho"
-            else if (tc.equals("Nhức đầu")) ketQuaChuanDoan = "Thiếu ngủ hoặc căng thẳng.";
-            else if (tc.equals("Đau Bụng")) ketQuaChuanDoan = "Rối loạn tiêu hóa nhẹ.";
-            else if (tc.equals("Khó thở")) ketQuaChuanDoan = "Cảnh báo: Vấn đề về tim hoặc phổi. CẦN ĐI KHÁM NGAY.";
-            else ketQuaChuanDoan = "Triệu chứng đơn lẻ, cần theo dõi thêm.";
+            if (tc.equals("Ho")) {
+                ketQuaChuanDoan = "Viêm họng hoặc kích ứng cổ họng.";
+            } else if (tc.equals("Nhức đầu")) {
+                ketQuaChuanDoan = "Thiếu ngủ hoặc căng thẳng.";
+            } else if (tc.equals("Đau Bụng")) {
+                ketQuaChuanDoan = "Rối loạn tiêu hóa nhẹ.";
+            } else if (tc.equals("Khó thở")) {
+                ketQuaChuanDoan = "Cảnh báo: Vấn đề về tim hoặc phổi. CẦN ĐI KHÁM NGAY.";
+            } else {
+                ketQuaChuanDoan = "Triệu chứng đơn lẻ, cần theo dõi thêm.";
+            }
         } else {
             ketQuaChuanDoan = "Các triệu chứng không rõ ràng, nên đi khám bác sĩ để chẩn đoán chính xác.";
         }
-        
+
         txt_KetQua.setText(ketQuaChuanDoan);
 
-        // --- Lưu kết quả vào Database ---
         if (currentUser == null || currentCustomer == null) {
             JOptionPane.showMessageDialog(this, "Không thể lưu lịch sử khám (Lỗi thông tin người dùng).\nKết quả: " + ketQuaChuanDoan);
             return;
         }
-        
+
         Session session = null;
         Transaction tx = null;
         try {
@@ -347,24 +349,28 @@ public class KhamBenh extends javax.swing.JFrame {
             tx = session.beginTransaction();
 
             Appointment appt = new Appointment();
-            appt.setPatient(currentCustomer); 
+            appt.setPatient(currentCustomer);
             appt.setDoctorName("Máy khám bệnh");
             appt.setSpecialty("Khám bệnh Online");
             appt.setAppointmentDate(new Date());
             appt.setStatus("Confirmed");
             appt.setNote("Triệu chứng: " + txt_Benh.getText() + ". Chuẩn đoán: " + ketQuaChuanDoan);
-            
+
             session.persist(appt);
             tx.commit();
-            
+
             JOptionPane.showMessageDialog(this, "Đã lưu kết quả chẩn đoán vào lịch sử khám bệnh.");
-            
+
         } catch (Exception e) {
-            if (tx != null) tx.rollback();
+            if (tx != null) {
+                tx.rollback();
+            }
             e.printStackTrace();
             JOptionPane.showMessageDialog(this, "Lỗi khi lưu kết quả vào CSDL: " + e.getMessage(), "Lỗi Hệ Thống", JOptionPane.ERROR_MESSAGE);
         } finally {
-            if (session != null) session.close();
+            if (session != null) {
+                session.close();
+            }
         }
     }//GEN-LAST:event_bt_XacNhanActionPerformed
 

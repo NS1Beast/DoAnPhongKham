@@ -30,12 +30,12 @@ public class Staff {
     @Column(name = "Avatar", length = 255)
     private String avatar;
 
-    // --- Constructors ---
+    
     public Staff() {
-        // Constructor rỗng cần cho JPA
+        
     }
 
-    // --- Getters and Setters ---
+    
 
     public int getStaffID() {
         return staffID;

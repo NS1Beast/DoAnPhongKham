@@ -1,6 +1,6 @@
 /*
- * Click nbfs://nbhost/SystemFileSystem/Templates/Licenses/license-default.txt to change this license
- * Click nbfs://nbhost/SystemFileSystem/Templates/GUIForms/JFrame.java to edit this template
+ * Click nbfs:
+ * Click nbfs:
  */
 package com.mycompany.doanjava;
 
@@ -38,18 +38,17 @@ public class DanhGia extends javax.swing.JFrame {
     private Timer bannerTimer;
 
     public DanhGia(MainKhachHang parent, User user) {
-    this.parentForm = parent;
-    this.currentUser = user; // Lưu user lại
+        this.parentForm = parent;
+        this.currentUser = user;
 
-    initComponents();
-    this.setLocationRelativeTo(null);
-    
-    // Tải thông tin Customer tương ứng với User
-    loadCustomerData(); // << THÊM DÒNG NÀY
-    
-    addStarEvents(); // Gán sự kiện cho sao
-    setStars(0);     // Ban đầu sao rỗng
-    SwingUtilities.invokeLater(this::initBanner);
+        initComponents();
+        this.setLocationRelativeTo(null);
+
+        loadCustomerData();
+
+        addStarEvents();
+        setStars(0);
+        SwingUtilities.invokeLater(this::initBanner);
     }
 
     public DanhGia() {
@@ -59,8 +58,6 @@ public class DanhGia extends javax.swing.JFrame {
         setStars(0);
         SwingUtilities.invokeLater(this::initBanner);
     }
-
-    // ------------------ STAR RATING ------------------
 
     private void setStars(int count) {
         try {
@@ -105,8 +102,6 @@ public class DanhGia extends javax.swing.JFrame {
         }
     }
 
-    // ------------------ BANNER ------------------
-
     private void initBanner() {
         String resourcePath = "/banner";
         URL bannerFolderUrl = getClass().getResource(resourcePath);
@@ -124,8 +119,8 @@ public class DanhGia extends javax.swing.JFrame {
             return;
         }
 
-        File[] files = folder.listFiles((dir, name) ->
-                name.toLowerCase().endsWith(".jpg") || name.toLowerCase().endsWith(".png")
+        File[] files = folder.listFiles((dir, name)
+                -> name.toLowerCase().endsWith(".jpg") || name.toLowerCase().endsWith(".png")
         );
 
         if (files == null || files.length == 0) {
@@ -147,7 +142,9 @@ public class DanhGia extends javax.swing.JFrame {
             }
         }
 
-        if (bannerImages.isEmpty()) return;
+        if (bannerImages.isEmpty()) {
+            return;
+        }
 
         showBannerImage();
         bannerTimer = new Timer(3000, e -> nextBannerImage());
@@ -155,46 +152,53 @@ public class DanhGia extends javax.swing.JFrame {
     }
 
     private void showBannerImage() {
-        if (bannerImages.isEmpty()) return;
+        if (bannerImages.isEmpty()) {
+            return;
+        }
         ImageIcon icon = bannerImages.get(currentBannerIndex);
         jPictureBox3.setImage(icon.getImage());
         jPictureBox3.setSizeMode(com.mycompany.doanjava.custom.JPictureBox.SizeMode.STRETCH);
     }
 
     private void nextBannerImage() {
-        if (bannerImages.isEmpty()) return;
+        if (bannerImages.isEmpty()) {
+            return;
+        }
         currentBannerIndex = (currentBannerIndex + 1) % bannerImages.size();
         showBannerImage();
     }
+
     private void loadCustomerData() {
-    if (currentUser == null) {
-        System.err.println("Không có người dùng để tải thông tin khách hàng.");
-        return;
-    }
-    
-    Session session = null;
-    try {
-        session = HibernateUtil.getSessionFactory().openSession();
-        // Lấy Customer từ UserID
-        currentCustomer = session.createQuery("FROM Customer c WHERE c.user.userID = :userId", Customer.class)
-                                 .setParameter("userId", currentUser.getUserID())
-                                 .uniqueResult();
-        
-        if (currentCustomer == null) {
-             System.err.println("Không tìm thấy thông tin khách hàng cho UserID: " + currentUser.getUserID());
-             // Bạn có thể vô hiệu hóa nút gửi nếu không có khách hàng
-             bt_GuiDanhGia.setEnabled(false);
-             jTextField1.setText("Lỗi: Không tìm thấy thông tin khách hàng.");
-             jTextField1.setEnabled(false);
+        if (currentUser == null) {
+            System.err.println("Không có người dùng để tải thông tin khách hàng.");
+            return;
         }
 
-    } catch (Exception e) {
-        e.printStackTrace();
-        JOptionPane.showMessageDialog(this, "Lỗi khi tải thông tin khách hàng: " + e.getMessage());
-    } finally {
-        if (session != null) session.close();
+        Session session = null;
+        try {
+            session = HibernateUtil.getSessionFactory().openSession();
+
+            currentCustomer = session.createQuery("FROM Customer c WHERE c.user.userID = :userId", Customer.class)
+                    .setParameter("userId", currentUser.getUserID())
+                    .uniqueResult();
+
+            if (currentCustomer == null) {
+                System.err.println("Không tìm thấy thông tin khách hàng cho UserID: " + currentUser.getUserID());
+
+                bt_GuiDanhGia.setEnabled(false);
+                jTextField1.setText("Lỗi: Không tìm thấy thông tin khách hàng.");
+                jTextField1.setEnabled(false);
+            }
+
+        } catch (Exception e) {
+            e.printStackTrace();
+            JOptionPane.showMessageDialog(this, "Lỗi khi tải thông tin khách hàng: " + e.getMessage());
+        } finally {
+            if (session != null) {
+                session.close();
+            }
+        }
     }
-}
 
     @SuppressWarnings("unchecked")
     // <editor-fold defaultstate="collapsed" desc="Generated Code">//GEN-BEGIN:initComponents
@@ -314,7 +318,7 @@ public class DanhGia extends javax.swing.JFrame {
     }// </editor-fold>//GEN-END:initComponents
 
     private void bt_GuiDanhGiaActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_bt_GuiDanhGiaActionPerformed
-       String comment = jTextField1.getText().trim();
+        String comment = jTextField1.getText().trim();
         if (comment.isEmpty()) {
             JOptionPane.showMessageDialog(this, "Vui lòng nhập nội dung đánh giá.", "Chưa nhập", JOptionPane.WARNING_MESSAGE);
             return;
@@ -347,22 +351,26 @@ public class DanhGia extends javax.swing.JFrame {
             rating = 0;
             setStars(0);
         } catch (Exception e) {
-            if (tx != null) tx.rollback();
+            if (tx != null) {
+                tx.rollback();
+            }
             e.printStackTrace();
             JOptionPane.showMessageDialog(this, "Lỗi khi gửi đánh giá: " + e.getMessage(), "Lỗi Hệ Thống", JOptionPane.ERROR_MESSAGE);
         } finally {
-            if (session != null) session.close();
+            if (session != null) {
+                session.close();
+            }
         }
     }//GEN-LAST:event_bt_GuiDanhGiaActionPerformed
 
     private void bt_ThoatActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_bt_ThoatActionPerformed
         if (bannerTimer != null) {
-            bannerTimer.stop(); 
+            bannerTimer.stop();
         }
-        this.dispose(); 
+        this.dispose();
         if (parentForm != null) {
-            parentForm.setVisible(true); 
-            parentForm.refreshUserInfoIfNeeded(); 
+            parentForm.setVisible(true);
+            parentForm.refreshUserInfoIfNeeded();
         }
     }//GEN-LAST:event_bt_ThoatActionPerformed
     // Variables declaration - do not modify//GEN-BEGIN:variables

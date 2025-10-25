@@ -25,7 +25,7 @@ public class OTP {
     @Column(name = "IsUsed")
     private boolean used;
 
-    // ===== Getter & Setter =====
+    
     public int getOtpId() {
         return otpId;
     }

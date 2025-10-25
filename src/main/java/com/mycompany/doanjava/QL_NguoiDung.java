@@ -1,6 +1,6 @@
 /*
- * Click nbfs://nbhost/SystemFileSystem/Templates/Licenses/license-default.txt to change this license
- * Click nbfs://nbhost/SystemFileSystem/Templates/GUIForms/JFrame.java to edit this template
+ * Click nbfs:
+ * Click nbfs:
  */
 package com.mycompany.doanjava;
 
@@ -21,8 +21,8 @@ import org.hibernate.query.Query;
  */
 public class QL_NguoiDung extends javax.swing.JFrame {
 
-    private FormNVvaQL parentForm; // Form cha (FormNVvaQL)
-    private DefaultTableModel tableModel; // << SỬA: Khai báo tableModel ở đây
+    private FormNVvaQL parentForm;
+    private DefaultTableModel tableModel;
     private final SimpleDateFormat DATE_FORMAT = new SimpleDateFormat("dd/MM/yyyy HH:mm");
 
     /**
@@ -30,8 +30,7 @@ public class QL_NguoiDung extends javax.swing.JFrame {
      */
     public QL_NguoiDung(FormNVvaQL parent) {
         this.parentForm = parent;
-        
-        // Cài đặt Look and Feel
+
         try {
             com.formdev.flatlaf.FlatLightLaf.setup();
             javax.swing.UIManager.setLookAndFeel(new com.formdev.flatlaf.FlatLightLaf());
@@ -39,16 +38,14 @@ public class QL_NguoiDung extends javax.swing.JFrame {
             System.err.println("Không thể khởi động FlatLaf!");
         }
 
-        initComponents(); // Gọi hàm initComponents tự tạo
-        
-        // << SỬA: Gán tableModel SAU KHI initComponents >>
+        initComponents();
+
         this.tableModel = (DefaultTableModel) jTable1.getModel();
-        
+
         this.setTitle("Quản Lý Người Dùng");
-        this.setLocationRelativeTo(null); // Căn giữa
-        setDefaultCloseOperation(WindowConstants.DISPOSE_ON_CLOSE); // Chỉ đóng form này
-        
-        // Tải dữ liệu
+        this.setLocationRelativeTo(null);
+        setDefaultCloseOperation(WindowConstants.DISPOSE_ON_CLOSE);
+
         loadUserData();
     }
 
@@ -57,8 +54,8 @@ public class QL_NguoiDung extends javax.swing.JFrame {
      */
     public QL_NguoiDung() {
         initComponents();
-        this.tableModel = (DefaultTableModel) jTable1.getModel(); // << SỬA
-        loadUserData(); // Tải dữ liệu khi test
+        this.tableModel = (DefaultTableModel) jTable1.getModel();
+        loadUserData();
     }
 
     /**
@@ -68,17 +65,17 @@ public class QL_NguoiDung extends javax.swing.JFrame {
         Session session = null;
         try {
             session = HibernateUtil.getSessionFactory().openSession();
-            
+
             Query<User> query = session.createQuery("FROM User u ORDER BY u.userID", User.class);
             List<User> userList = query.list();
-            
-            tableModel.setRowCount(0); // Xóa dữ liệu cũ
-            
+
+            tableModel.setRowCount(0);
+
             for (User u : userList) {
                 String trangThai = u.isActive() ? "Hoạt động" : "Bị khóa";
                 String ngayTao = (u.getCreatedAt() != null) ? DATE_FORMAT.format(u.getCreatedAt()) : "N/A";
-                
-                Object[] row = new Object[] {
+
+                Object[] row = new Object[]{
                     u.getUserID(),
                     u.getFullName(),
                     u.getEmail(),
@@ -88,14 +85,17 @@ public class QL_NguoiDung extends javax.swing.JFrame {
                 };
                 tableModel.addRow(row);
             }
-            
+
         } catch (Exception e) {
             e.printStackTrace();
             JOptionPane.showMessageDialog(this, "Lỗi khi tải dữ liệu Người dùng: " + e.getMessage(), "Lỗi", JOptionPane.ERROR_MESSAGE);
         } finally {
-            if (session != null) session.close();
+            if (session != null) {
+                session.close();
+            }
         }
     }
+
     @SuppressWarnings("unchecked")
     // <editor-fold defaultstate="collapsed" desc="Generated Code">//GEN-BEGIN:initComponents
     private void initComponents() {
@@ -177,67 +177,67 @@ public class QL_NguoiDung extends javax.swing.JFrame {
     }// </editor-fold>//GEN-END:initComponents
 
     private void bt_ThoatActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_bt_ThoatActionPerformed
-       this.dispose();
+        this.dispose();
         if (parentForm != null) {
             parentForm.setVisible(true);
         }
     }//GEN-LAST:event_bt_ThoatActionPerformed
 
     private void bt_ActiveActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_bt_ActiveActionPerformed
-      int selectedRow = jTable1.getSelectedRow(); 
+        int selectedRow = jTable1.getSelectedRow();
         if (selectedRow == -1) {
             JOptionPane.showMessageDialog(this, "Vui lòng chọn một người dùng trên bảng.", "Chưa chọn", JOptionPane.WARNING_MESSAGE);
             return;
         }
 
-        // 2. Lấy thông tin từ hàng đã chọn
         Integer userID = (Integer) tableModel.getValueAt(selectedRow, 0);
         String role = (String) tableModel.getValueAt(selectedRow, 3);
         String currentState = (String) tableModel.getValueAt(selectedRow, 4);
 
-        // 3. Kiểm tra logic: Không cho phép đổi trạng thái "QuanLy"
         if ("QuanLy".equals(role)) {
             JOptionPane.showMessageDialog(this, "Không thể thay đổi trạng thái của tài khoản Quản Lý.", "Hành động bị cấm", JOptionPane.ERROR_MESSAGE);
             return;
         }
 
-        // 4. Xác nhận thay đổi
-        boolean newStatus = !currentState.equals("Hoạt động"); // Đảo ngược trạng thái
+        boolean newStatus = !currentState.equals("Hoạt động");
         String actionText = newStatus ? "KÍCH HOẠT" : "KHÓA";
         int confirm = JOptionPane.showConfirmDialog(this,
                 "Bạn có chắc muốn " + actionText + " tài khoản này không?",
                 "Xác Nhận", JOptionPane.YES_NO_OPTION);
-        
+
         if (confirm != JOptionPane.YES_OPTION) {
             return;
         }
 
-        // 5. Cập nhật vào Database
         Session session = null;
         Transaction tx = null;
         try {
             session = HibernateUtil.getSessionFactory().openSession();
             tx = session.beginTransaction();
-            
-            User userToUpdate = session.get(User.class, userID); // Lấy user từ DB
+
+            User userToUpdate = session.get(User.class, userID);
             if (userToUpdate != null) {
-                userToUpdate.setActive(newStatus); // Cập nhật trạng thái mới
-                session.merge(userToUpdate); // Lưu thay đổi
+                userToUpdate.setActive(newStatus);
+                session.merge(userToUpdate);
                 tx.commit();
-                
+
                 JOptionPane.showMessageDialog(this, "Cập nhật trạng thái thành công!");
-                loadUserData(); // Tải lại bảng để hiển thị thay đổi
-                
+                loadUserData();
+
             } else {
                 JOptionPane.showMessageDialog(this, "Không tìm thấy người dùng trong CSDL.", "Lỗi", JOptionPane.ERROR_MESSAGE);
             }
-            
+
         } catch (Exception e) {
-            if (tx != null) tx.rollback();
+            if (tx != null) {
+                tx.rollback();
+            }
             e.printStackTrace();
             JOptionPane.showMessageDialog(this, "Lỗi khi cập nhật trạng thái: " + e.getMessage(), "Lỗi Hệ Thống", JOptionPane.ERROR_MESSAGE);
         } finally {
-            if (session != null) session.close();
+            if (session != null) {
+                session.close();
+            }
         }
     }//GEN-LAST:event_bt_ActiveActionPerformed
 
@@ -245,7 +245,7 @@ public class QL_NguoiDung extends javax.swing.JFrame {
      * @param args the command line arguments
      */
     public static void main(String args[]) {
-       try {
+        try {
             com.formdev.flatlaf.FlatLightLaf.setup();
             javax.swing.UIManager.setLookAndFeel(new com.formdev.flatlaf.FlatLightLaf());
         } catch (Exception ex) {
@@ -256,7 +256,7 @@ public class QL_NguoiDung extends javax.swing.JFrame {
             public void run() {
                 User dummyUser = new User();
                 FormNVvaQL dummyParent = new FormNVvaQL(dummyUser);
-                
+
                 new QL_NguoiDung(dummyParent).setVisible(true);
             }
         });

@@ -1,6 +1,6 @@
 /*
- * Click nbfs://nbhost/SystemFileSystem/Templates/Licenses/license-default.txt to change this license
- * Click nbfs://nbhost/SystemFileSystem/Templates/Classes/Class.java to edit this template
+ * Click nbfs:
+ * Click nbfs:
  */
 package com.mycompany.doanjava.model;
 
@@ -25,7 +25,7 @@ public class MedicalRecord {
     @Temporal(TemporalType.TIMESTAMP)
     private Date CreatedAt;
 
-    // ===== Getter & Setter =====
+    
     public int getRecordID() { return RecordID; }
     public void setRecordID(int recordID) { RecordID = recordID; }
 

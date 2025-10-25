@@ -1,6 +1,6 @@
 /*
- * Click nbfs://nbhost/SystemFileSystem/Templates/Licenses/license-default.txt to change this license
- * Click nbfs://nbhost/SystemFileSystem/Templates/GUIForms/JFrame.java to edit this template
+ * Click nbfs:
+ * Click nbfs:
  */
 package com.mycompany.doanjava;
 
@@ -19,83 +19,81 @@ import org.hibernate.query.Query;
  * @author USER
  */
 public class TK_DanhGia extends javax.swing.JFrame {
-    private FormNVvaQL parentForm; // Form cha
+
+    private FormNVvaQL parentForm;
     private final SimpleDateFormat DATE_FORMAT = new SimpleDateFormat("dd/MM/yyyy HH:mm");
     private final String chuaCapNhat = "Chưa cập nhật";
 
-    /**
-     * << SỬA CONSTRUCTOR >>
-     * Creates new form TK_DanhGia
-     */
     public TK_DanhGia(FormNVvaQL parent) {
-        // Cài đặt Look and Feel
+
         try {
             com.formdev.flatlaf.FlatLightLaf.setup();
             javax.swing.UIManager.setLookAndFeel(new com.formdev.flatlaf.FlatLightLaf());
         } catch (Exception ex) {
             System.err.println("Không thể khởi động FlatLaf!");
         }
-        
+
         this.parentForm = parent;
         initComponents();
-        this.setLocationRelativeTo(null); // Căn giữa
-        
-        // Không tắt cả chương trình khi đóng form này
-        setDefaultCloseOperation(WindowConstants.DISPOSE_ON_CLOSE); 
-        
-        // Tải dữ liệu
+        this.setLocationRelativeTo(null);
+
+        setDefaultCloseOperation(WindowConstants.DISPOSE_ON_CLOSE);
+
         loadFeedbackData();
     }
-    
 
     public TK_DanhGia() {
-        // Cài đặt Look and Feel
+
         try {
             com.formdev.flatlaf.FlatLightLaf.setup();
             javax.swing.UIManager.setLookAndFeel(new com.formdev.flatlaf.FlatLightLaf());
         } catch (Exception ex) {
             System.err.println("Không thể khởi động FlatLaf!");
         }
-        
+
         initComponents();
         this.setLocationRelativeTo(null);
         setDefaultCloseOperation(WindowConstants.DISPOSE_ON_CLOSE);
-        loadFeedbackData(); // Tải dữ liệu khi test
+        loadFeedbackData();
     }
+
     private void loadFeedbackData() {
-    Session session = null;
-    try {
-        session = HibernateUtil.getSessionFactory().openSession();
-        String hql = "FROM Feedback f JOIN FETCH f.patient c JOIN FETCH c.user ORDER BY f.CreatedAt DESC";
-        
-        Query<Feedback> query = session.createQuery(hql, Feedback.class);
-        List<Feedback> feedbackList = query.list();
-        
-        DefaultTableModel model = (DefaultTableModel) jTable1.getModel();
-        model.setRowCount(0); 
-        
-        for (Feedback f : feedbackList) {
-            String tenKhachHang = f.getPatient().getUser().getFullName(); 
-            
-            String rating = (f.getRating() != 0) ? f.getRating() + " sao" : chuaCapNhat;
-            String ngayDang = (f.getCreatedAt() != null) ? DATE_FORMAT.format(f.getCreatedAt()) : chuaCapNhat;
-            
-            Object[] row = new Object[] {
-                f.getFeedbackID(),
-                tenKhachHang,
-                rating,
-                f.getComment(),
-                ngayDang
-            };
-            model.addRow(row);
-        }
+        Session session = null;
+        try {
+            session = HibernateUtil.getSessionFactory().openSession();
+            String hql = "FROM Feedback f JOIN FETCH f.patient c JOIN FETCH c.user ORDER BY f.CreatedAt DESC";
+
+            Query<Feedback> query = session.createQuery(hql, Feedback.class);
+            List<Feedback> feedbackList = query.list();
+
+            DefaultTableModel model = (DefaultTableModel) jTable1.getModel();
+            model.setRowCount(0);
+
+            for (Feedback f : feedbackList) {
+                String tenKhachHang = f.getPatient().getUser().getFullName();
+
+                String rating = (f.getRating() != 0) ? f.getRating() + " sao" : chuaCapNhat;
+                String ngayDang = (f.getCreatedAt() != null) ? DATE_FORMAT.format(f.getCreatedAt()) : chuaCapNhat;
+
+                Object[] row = new Object[]{
+                    f.getFeedbackID(),
+                    tenKhachHang,
+                    rating,
+                    f.getComment(),
+                    ngayDang
+                };
+                model.addRow(row);
+            }
         } catch (Exception e) {
             e.printStackTrace();
             JOptionPane.showMessageDialog(this, "Lỗi khi tải dữ liệu Đánh giá: " + e.getMessage(), "Lỗi", JOptionPane.ERROR_MESSAGE);
         } finally {
-            if (session != null) session.close();
+            if (session != null) {
+                session.close();
+            }
         }
     }
+
     @SuppressWarnings("unchecked")
     // <editor-fold defaultstate="collapsed" desc="Generated Code">//GEN-BEGIN:initComponents
     private void initComponents() {
@@ -165,9 +163,9 @@ public class TK_DanhGia extends javax.swing.JFrame {
     }// </editor-fold>//GEN-END:initComponents
 
     private void bt_ThoatActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_bt_ThoatActionPerformed
-       this.dispose(); // Đóng form này
+        this.dispose();
         if (parentForm != null) {
-            parentForm.setVisible(true); // Hiển thị lại form cha
+            parentForm.setVisible(true);
         }
     }//GEN-LAST:event_bt_ThoatActionPerformed
 

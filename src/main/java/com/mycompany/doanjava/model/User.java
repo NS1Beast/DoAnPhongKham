@@ -32,7 +32,7 @@ public class User {
     @Column(name = "CreatedAt")
     private java.sql.Timestamp createdAt;
 
-    // Getters và setters
+    
     public int getUserID() {
         return userID;
     }

@@ -1,26 +1,30 @@
 /*
- * Click nbfs://nbhost/SystemFileSystem/Templates/Licenses/license-default.txt to change this license
- * Click nbfs://nbhost/SystemFileSystem/Templates/GUIForms/JFrame.java to edit this template
+ * Click nbfs:
+ * Click nbfs:
  */
 package com.mycompany.doanjava;
+
 import com.mycompany.doanjava.model.User;
 import java.awt.event.ActionEvent;
 import java.awt.event.ActionListener;
 import java.net.URL;
 import javax.swing.Timer;
+
 /**
  *
  * @author USER
  */
 public class FormLoading extends javax.swing.JFrame {
+
     private Timer timer;
     private int progressValue = 0;
     private User loggedInUser;
-    public FormLoading(User user) { 
+
+    public FormLoading(User user) {
         initComponents();
-         this.loggedInUser = user;
+        this.loggedInUser = user;
         this.setLocationRelativeTo(null);
-        
+
         jProgressBar1.setStringPainted(true);
 
         timer = new Timer(30, new ActionListener() {
@@ -32,16 +36,17 @@ public class FormLoading extends javax.swing.JFrame {
                     timer.stop();
                     dispose();
                     String userRole = loggedInUser.getRole();
-                   if (userRole.equals("KhachHang")) {
-                         new MainKhachHang(loggedInUser).setVisible(true);
-                    }   else {
-                    new FormNVvaQL(loggedInUser).setVisible(true);
+                    if (userRole.equals("KhachHang")) {
+                        new MainKhachHang(loggedInUser).setVisible(true);
+                    } else {
+                        new FormNVvaQL(loggedInUser).setVisible(true);
                     }
                 }
             }
         });
-        timer.start(); 
+        timer.start();
     }
+
     @SuppressWarnings("unchecked")
     // <editor-fold defaultstate="collapsed" desc="Generated Code">//GEN-BEGIN:initComponents
     private void initComponents() {
@@ -77,14 +82,14 @@ public class FormLoading extends javax.swing.JFrame {
     }// </editor-fold>//GEN-END:initComponents
 
     private void formWindowOpened(java.awt.event.WindowEvent evt) {//GEN-FIRST:event_formWindowOpened
-         jPictureBox1.setSizeMode(com.mycompany.doanjava.custom.JPictureBox.SizeMode.STRETCH);
-         URL url = getClass().getResource("/Picture/Loading.png");
-    System.out.println("URL ảnh: " + url);
-    if (url != null) {
-        jPictureBox1.setImage(new javax.swing.ImageIcon(url).getImage());
-    } else {
-        System.out.println("❌ Không tìm thấy ảnh!");
-    }
+        jPictureBox1.setSizeMode(com.mycompany.doanjava.custom.JPictureBox.SizeMode.STRETCH);
+        URL url = getClass().getResource("/Picture/Loading.png");
+        System.out.println("URL ảnh: " + url);
+        if (url != null) {
+            jPictureBox1.setImage(new javax.swing.ImageIcon(url).getImage());
+        } else {
+            System.out.println("❌ Không tìm thấy ảnh!");
+        }
     }//GEN-LAST:event_formWindowOpened
 
     /**

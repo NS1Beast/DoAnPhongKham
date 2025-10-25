@@ -10,7 +10,7 @@ public class Customer {
     @GeneratedValue(strategy = GenerationType.IDENTITY)
     @Column(name = "PatientID") 
     private int PatientID;
-    @ManyToOne(fetch = FetchType.LAZY) //Tot cho hieu nang
+    @ManyToOne(fetch = FetchType.LAZY) 
     @JoinColumn(name = "UserID", nullable = false)
     private User user;
 
@@ -30,7 +30,7 @@ public class Customer {
     @Column(name = "Avatar") 
     private String Avatar;
 
-    // ===== Getter & Setter =====
+    
     public int getPatientID() { return PatientID; }
     public void setPatientID(int patientID) { this.PatientID = patientID; } 
 

@@ -8,14 +8,14 @@ public class Gift {
 
     @Id
     @GeneratedValue(strategy = GenerationType.IDENTITY)
-    @Column(name = "GiftID") // 1. Ánh xạ rõ ràng tới cột "GiftID"
-    private int giftID; // 2. Đổi tên biến theo chuẩn Java (camelCase)
+    @Column(name = "GiftID") 
+    private int giftID; 
 
-    @Column(name = "TenQua") // 1. Ánh xạ rõ ràng tới cột "TenQua"
-    private String tenQua; // 2. Đổi tên biến
+    @Column(name = "TenQua") 
+    private String tenQua; 
 
-    @Column(name = "Diem") // 1. Ánh xạ rõ ràng tới cột "Diem"
-    private int diem; // 2. Đổi tên biến
+    @Column(name = "Diem") 
+    private int diem; 
     
     @Column(name ="HinhAnh")
     private String hinhAnh;

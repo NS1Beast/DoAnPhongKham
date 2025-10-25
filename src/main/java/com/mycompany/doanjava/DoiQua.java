@@ -1,6 +1,6 @@
 /*
- * Click nbfs://nbhost/SystemFileSystem/Templates/Licenses/license-default.txt to change this license
- * Click nbfs://nbhost/SystemFileSystem/Templates/GUIForms/JFrame.java to edit this template
+ * Click nbfs:
+ * Click nbfs:
  */
 package com.mycompany.doanjava;
 
@@ -22,151 +22,155 @@ import org.hibernate.Transaction;
  * @author USER
  */
 public class DoiQua extends javax.swing.JFrame {
-private MainKhachHang parentForm;
+
+    private MainKhachHang parentForm;
     private User currentUser;
     private Customer currentCustomer;
     private Score currentScore;
-    private int userPoints = 0; // Lưu điểm của người dùng
+    private int userPoints = 0;
 
     public DoiQua(MainKhachHang parent, User user) {
         this.parentForm = parent;
         this.currentUser = user;
 
-        initComponents(); // Gọi hàm của NetBeans
-        this.setLocationRelativeTo(null); // Căn giữa
-        
-        // Cấu hình jPanel1 (panel chứa quà)
-        // Dùng FlowLayout để tự động xếp các ô vuông
-        jPanel1.setLayout(new FlowLayout(FlowLayout.CENTER, 10, 10)); 
+        initComponents();
+        this.setLocationRelativeTo(null);
 
-        // Tải dữ liệu
+        jPanel1.setLayout(new FlowLayout(FlowLayout.CENTER, 10, 10));
+
         loadUserScore();
         loadGiftList();
-         try {
-        com.formdev.flatlaf.FlatDarkLaf.setup();
-        javax.swing.UIManager.setLookAndFeel(new com.formdev.flatlaf.FlatDarkLaf());
-    } catch (Exception ex) {
-        System.err.println("Không thể khởi động FlatLaf!");
+        try {
+            com.formdev.flatlaf.FlatDarkLaf.setup();
+            javax.swing.UIManager.setLookAndFeel(new com.formdev.flatlaf.FlatDarkLaf());
+        } catch (Exception ex) {
+            System.err.println("Không thể khởi động FlatLaf!");
+        }
     }
-    }
+
     private void loadUserScore() {
-       // Nếu không có người dùng, không làm gì cả
-    if (currentUser == null) {
-        return;
-    }
-    
-    Session session = null;
-    try {
-        session = HibernateUtil.getSessionFactory().openSession();
-        
-        // 1. Lấy Customer từ UserID
-        currentCustomer = session.createQuery("FROM Customer c WHERE c.user.userID = :userId", Customer.class)
-                                 .setParameter("userId", currentUser.getUserID())
-                                 .uniqueResult();
-        
-        if (currentCustomer == null) {
-             this.userPoints = 0;
-             System.err.println("Không tìm thấy Customer cho UserID: " + currentUser.getUserID());
-             return;
+
+        if (currentUser == null) {
+            return;
         }
-        currentScore = session.createQuery("FROM Score s WHERE s.customer.PatientID = :customerId", Score.class)
-                              .setParameter("customerId", currentCustomer.getPatientID())
-                              .uniqueResult();
-        
-        // 3. Cập nhật điểm
-        if (currentScore != null) {
-            this.userPoints = currentScore.getPoints();
-        } else {
-            this.userPoints = 0; // Mặc định là 0 điểm nếu chưa có trong bảng Score
+
+        Session session = null;
+        try {
+            session = HibernateUtil.getSessionFactory().openSession();
+
+            currentCustomer = session.createQuery("FROM Customer c WHERE c.user.userID = :userId", Customer.class)
+                    .setParameter("userId", currentUser.getUserID())
+                    .uniqueResult();
+
+            if (currentCustomer == null) {
+                this.userPoints = 0;
+                System.err.println("Không tìm thấy Customer cho UserID: " + currentUser.getUserID());
+                return;
+            }
+            currentScore = session.createQuery("FROM Score s WHERE s.customer.PatientID = :customerId", Score.class)
+                    .setParameter("customerId", currentCustomer.getPatientID())
+                    .uniqueResult();
+
+            if (currentScore != null) {
+                this.userPoints = currentScore.getPoints();
+            } else {
+                this.userPoints = 0;
+            }
+        } catch (Exception e) {
+            e.printStackTrace();
+            JOptionPane.showMessageDialog(this, "Lỗi khi tải điểm: " + e.getMessage());
+        } finally {
+            if (session != null) {
+                session.close();
+            }
         }
-    } catch (Exception e) {
-        e.printStackTrace();
-        JOptionPane.showMessageDialog(this, "Lỗi khi tải điểm: " + e.getMessage());
-    } finally {
-        if (session != null) session.close();
     }
-    }
+
     private void loadGiftList() {
         Session session = null;
         try {
             session = HibernateUtil.getSessionFactory().openSession();
             List<Gift> giftList = session.createQuery("FROM Gift", Gift.class).list();
-            
-            jPanel1.removeAll(); // Xóa quà cũ (nếu có)
-            
+
+            jPanel1.removeAll();
+
             for (Gift gift : giftList) {
                 GiftControl giftControl = new GiftControl(gift, this);
                 jPanel1.add(giftControl);
             }
-            
-            updateAllButtonStates(); // Cập nhật trạng thái các nút đổi quà
+
+            updateAllButtonStates();
 
             jPanel1.revalidate();
             jPanel1.repaint();
-            
+
         } catch (Exception e) {
             e.printStackTrace();
             JOptionPane.showMessageDialog(this, "Lỗi khi tải danh sách quà.");
         } finally {
-            if (session != null) session.close();
+            if (session != null) {
+                session.close();
+            }
         }
     }
+
     public void attemptRedeem(Gift gift) {
-        // 1. Kiểm tra lại điểm (cho chắc)
+
         if (userPoints < gift.getDiem()) {
             JOptionPane.showMessageDialog(this, "Bạn không đủ điểm để đổi quà này!", "Không Đủ Điểm", JOptionPane.WARNING_MESSAGE);
             return;
         }
-        
-        // 2. Xác nhận đổi quà
+
         int confirm = JOptionPane.showConfirmDialog(this,
                 String.format("Bạn có chắc muốn dùng %d điểm để đổi lấy '%s' không?", gift.getDiem(), gift.getTenQua()),
                 "Xác Nhận Đổi Quà",
                 JOptionPane.YES_NO_OPTION);
-        
+
         if (confirm != JOptionPane.YES_OPTION) {
             return;
         }
 
-        // 3. Tiến hành trừ điểm trong DB
         Session session = null;
         Transaction tx = null;
         try {
             session = HibernateUtil.getSessionFactory().openSession();
             tx = session.beginTransaction();
-            
-            // Lấy lại đối tượng Score (hoặc tạo mới nếu chưa có)
+
             if (currentScore == null) {
-                // Trường hợp này không thể xảy ra nếu userPoints > 0, nhưng vẫn kiểm tra
-                 currentScore = new Score();
-                 currentScore.setCustomer(currentCustomer);
-                 currentScore.setPoints(0); 
-                 session.persist(currentScore); // Tạo mới nếu chưa có
+
+                currentScore = new Score();
+                currentScore.setCustomer(currentCustomer);
+                currentScore.setPoints(0);
+                session.persist(currentScore);
             } else {
-                 // Tải lại score trong session này để tránh lỗi
-                 currentScore = session.get(Score.class, currentScore.getScoreID());
+
+                currentScore = session.get(Score.class, currentScore.getScoreID());
             }
 
             int newPoints = currentScore.getPoints() - gift.getDiem();
-            currentScore.setPoints(newPoints); // Trừ điểm
-            
-            session.merge(currentScore); // Cập nhật điểm
+            currentScore.setPoints(newPoints);
+
+            session.merge(currentScore);
             tx.commit();
-            
-            // 4. Cập nhật UI
-            this.userPoints = newPoints; // Cập nhật biến điểm nội bộ
-            updateAllButtonStates(); // Cập nhật lại tất cả các nút
-            
+
+            this.userPoints = newPoints;
+            updateAllButtonStates();
+
             JOptionPane.showMessageDialog(this, "Đổi quà '" + gift.getTenQua() + "' thành công!");
 
         } catch (Exception e) {
-            if (tx != null) tx.rollback();
+            if (tx != null) {
+                tx.rollback();
+            }
             e.printStackTrace();
             JOptionPane.showMessageDialog(this, "Lỗi khi đổi quà. Vui lòng thử lại.", "Lỗi Giao Dịch", JOptionPane.ERROR_MESSAGE);
         } finally {
-            if (session != null) session.close();
+            if (session != null) {
+                session.close();
+            }
         }
     }
+
     private void updateAllButtonStates() {
         for (Component comp : jPanel1.getComponents()) {
             if (comp instanceof GiftControl) {
@@ -174,6 +178,7 @@ private MainKhachHang parentForm;
             }
         }
     }
+
     @SuppressWarnings("unchecked")
     // <editor-fold defaultstate="collapsed" desc="Generated Code">//GEN-BEGIN:initComponents
     private void initComponents() {

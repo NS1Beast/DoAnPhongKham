@@ -1,6 +1,6 @@
 /*
- * Click nbfs://nbhost/SystemFileSystem/Templates/Licenses/license-default.txt to change this license
- * Click nbfs://nbhost/SystemFileSystem/Templates/GUIForms/JFrame.java to edit this template
+ * Click nbfs:
+ * Click nbfs:
  */
 package com.mycompany.doanjava;
 
@@ -22,15 +22,18 @@ import javax.swing.JOptionPane;
  * @author USER
  */
 public class ChuanDoanPhoi extends javax.swing.JFrame {
+
     private MainKhachHang parentForm;
+
     public ChuanDoanPhoi(MainKhachHang parent) {
-    initComponents();
-    this.parentForm = parent;
-    setupDragAndDrop();
-    lb_KeoTha.setHorizontalAlignment(javax.swing.SwingConstants.CENTER);
-    lb_KeoTha.setVerticalAlignment(javax.swing.SwingConstants.CENTER);
-    Loading.setVisible(false);
-}
+        initComponents();
+        this.parentForm = parent;
+        setupDragAndDrop();
+        lb_KeoTha.setHorizontalAlignment(javax.swing.SwingConstants.CENTER);
+        lb_KeoTha.setVerticalAlignment(javax.swing.SwingConstants.CENTER);
+        Loading.setVisible(false);
+    }
+
     public ChuanDoanPhoi() {
         initComponents();
         setupDragAndDrop();
@@ -38,23 +41,24 @@ public class ChuanDoanPhoi extends javax.swing.JFrame {
         lb_KeoTha.setVerticalAlignment(javax.swing.SwingConstants.CENTER);
         Loading.setVisible(false);
     }
+
     private void setupDragAndDrop() {
         lb_KeoTha.setTransferHandler(new TransferHandler() {
             @Override
             public boolean canImport(TransferHandler.TransferSupport support) {
-                // chỉ cho phép kéo thả file (danh sách file)
+
                 return support.isDataFlavorSupported(DataFlavor.javaFileListFlavor);
             }
 
             @Override
             public boolean importData(TransferHandler.TransferSupport support) {
                 try {
-                    // Lấy danh sách file được thả
+
                     @SuppressWarnings("unchecked")
                     List<File> files = (List<File>) support.getTransferable()
                             .getTransferData(DataFlavor.javaFileListFlavor);
                     if (files != null && !files.isEmpty()) {
-                        File f = files.get(0); // lấy file đầu tiên
+                        File f = files.get(0);
                         handleSelectedFile(f);
                         return true;
                     }
@@ -65,29 +69,32 @@ public class ChuanDoanPhoi extends javax.swing.JFrame {
             }
         });
     }
-    private void handleSelectedFile(File file) {
-        if (file == null) return;
 
-        // Hiện đường dẫn vào textfield
+    private void handleSelectedFile(File file) {
+        if (file == null) {
+            return;
+        }
+
         jTextField1.setText(file.getAbsolutePath());
 
-        // Nếu là ảnh, hiển thị preview
         if (isImageFile(file)) {
             showImagePreview(file);
         } else {
-            // Nếu không phải ảnh, xóa icon (hoặc thay bằng icon mặc định)
+
             lb_KeoTha.setIcon(null);
             lb_KeoTha.setText("Đã gán file: " + file.getName());
         }
     }
-     private boolean isImageFile(File file) {
+
+    private boolean isImageFile(File file) {
         String name = file.getName().toLowerCase();
         return name.endsWith(".jpg") || name.endsWith(".jpeg") || name.endsWith(".png") || name.endsWith(".gif") || name.endsWith(".bmp");
     }
-     private void showImagePreview(File file) {
+
+    private void showImagePreview(File file) {
         try {
             ImageIcon icon = new ImageIcon(file.getAbsolutePath());
-            // Lấy kích thước hiện tại của label (nếu bằng 0 vì layout chưa sẵn sàng, dùng kích thước mặc định)
+
             int w = lb_KeoTha.getWidth() > 0 ? lb_KeoTha.getWidth() : 250;
             int h = lb_KeoTha.getHeight() > 0 ? lb_KeoTha.getHeight() : 200;
             Image img = icon.getImage().getScaledInstance(w, h, Image.SCALE_SMOOTH);
@@ -98,6 +105,7 @@ public class ChuanDoanPhoi extends javax.swing.JFrame {
             lb_KeoTha.setText("Không thể hiển thị ảnh");
         }
     }
+
     /**
      * This method is called from within the constructor to initialize the form.
      * WARNING: Do NOT modify this code. The content of this method is always
@@ -171,24 +179,24 @@ public class ChuanDoanPhoi extends javax.swing.JFrame {
 
     private void bt_GanFileActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_bt_GanFileActionPerformed
 
-         JFileChooser chooser = new JFileChooser();
-    // Chỉ lọc ảnh
-    FileNameExtensionFilter filter = new FileNameExtensionFilter(
-        "Hình ảnh (jpg, png, jpeg, gif, bmp)", "jpg", "png", "jpeg", "gif", "bmp"
+        JFileChooser chooser = new JFileChooser();
+
+        FileNameExtensionFilter filter = new FileNameExtensionFilter(
+                "Hình ảnh (jpg, png, jpeg, gif, bmp)", "jpg", "png", "jpeg", "gif", "bmp"
         );
-     chooser.setFileFilter(filter);
-     int ret = chooser.showOpenDialog(this);
+        chooser.setFileFilter(filter);
+        int ret = chooser.showOpenDialog(this);
         if (ret == JFileChooser.APPROVE_OPTION) {
-        File selected = chooser.getSelectedFile();
-        handleSelectedFile(selected);
+            File selected = chooser.getSelectedFile();
+            handleSelectedFile(selected);
         }
     }//GEN-LAST:event_bt_GanFileActionPerformed
 
     private void bt_Reset1ActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_bt_Reset1ActionPerformed
-        // TODO add your handling code here:
+
         lb_KeoTha.setIcon(null);
         lb_KeoTha.setText("Kéo và Thả File vào Đây");
-         jTextField1.setText("");
+        jTextField1.setText("");
     }//GEN-LAST:event_bt_Reset1ActionPerformed
 
     private void bt_ChuanDoanActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_bt_ChuanDoanActionPerformed
@@ -198,39 +206,34 @@ public class ChuanDoanPhoi extends javax.swing.JFrame {
             return;
         }
 
-        // 🔹 Vô hiệu hóa nút và đổi con trỏ chuột
         bt_ChuanDoan.setEnabled(false);
         setCursor(Cursor.getPredefinedCursor(Cursor.WAIT_CURSOR));
 
-        // 🔹 Hiển thị progress bar
         Loading.setVisible(true);
         Loading.setIndeterminate(true);
         Loading.setString("AI đang phân tích, vui lòng chờ...");
         Loading.setStringPainted(true);
 
-        // 🔹 Dùng SwingWorker để chạy Python trong luồng nền
         SwingWorker<String, Void> worker = new SwingWorker<String, Void>() {
             @Override
             protected String doInBackground() throws Exception {
                 String pythonExecutable = "D:\\Program\\python\\venv\\Scripts\\python.exe";
                 String pythonScript = "D:\\Program\\python\\chexnet\\DuDoan.py";
                 String scriptDirectory = "D:\\Program\\python\\chexnet";
-                
+
                 ProcessBuilder pb = new ProcessBuilder(pythonExecutable, pythonScript, imagePath);
                 pb.directory(new File(scriptDirectory));
-                
-                // 💡 SỬA LỖI: THÊM 2 DÒNG SAU ĐỂ BUỘC PYTHON DÙNG UTF-8
+
                 java.util.Map<String, String> env = pb.environment();
                 env.put("PYTHONIOENCODING", "UTF-8");
-                
+
                 pb.redirectErrorStream(true);
                 Process process = pb.start();
 
-                // 🔹 Đọc kết quả đầu ra của Python (Java vẫn đọc UTF-8)
                 java.io.BufferedReader reader = new java.io.BufferedReader(
-                    new java.io.InputStreamReader(process.getInputStream(), StandardCharsets.UTF_8)
+                        new java.io.InputStreamReader(process.getInputStream(), StandardCharsets.UTF_8)
                 );
-                
+
                 StringBuilder output = new StringBuilder();
                 String line;
                 while ((line = reader.readLine()) != null) {
@@ -247,15 +250,15 @@ public class ChuanDoanPhoi extends javax.swing.JFrame {
             protected void done() {
                 try {
                     String result = get();
-                    String formattedResult = result.replace(";", "\n"); 
+                    String formattedResult = result.replace(";", "\n");
                     JOptionPane.showMessageDialog(ChuanDoanPhoi.this,
-                        " ==>Kết quả chẩn đoán:\n" + formattedResult, 
-                        "AI Dự Đoán", JOptionPane.INFORMATION_MESSAGE);
+                            " ==>Kết quả chẩn đoán:\n" + formattedResult,
+                            "AI Dự Đoán", JOptionPane.INFORMATION_MESSAGE);
                 } catch (Exception e) {
                     e.printStackTrace();
                     JOptionPane.showMessageDialog(ChuanDoanPhoi.this,
-                        "Lỗi khi chạy AI:\n" + e.getMessage(),
-                        "Lỗi", JOptionPane.ERROR_MESSAGE);
+                            "Lỗi khi chạy AI:\n" + e.getMessage(),
+                            "Lỗi", JOptionPane.ERROR_MESSAGE);
                 } finally {
                     Loading.setIndeterminate(false);
                     Loading.setVisible(false);
@@ -264,34 +267,33 @@ public class ChuanDoanPhoi extends javax.swing.JFrame {
                     setCursor(Cursor.getDefaultCursor());
                 }
             }
-        }; 
+        };
         worker.execute();
     }//GEN-LAST:event_bt_ChuanDoanActionPerformed
 
     private void bt_ThoatActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_bt_ThoatActionPerformed
         if (parentForm != null) {
-        parentForm.setVisible(true); 
+            parentForm.setVisible(true);
         }
-        this.dispose(); 
+        this.dispose();
     }//GEN-LAST:event_bt_ThoatActionPerformed
 
-   
     /**
      * @param args the command line arguments
      */
     public static void main(String args[]) {
-       try {
-        com.formdev.flatlaf.FlatLightLaf.setup();
-        // com.formdev.flatlaf.FlatDarkLaf.setup();
-        javax.swing.UIManager.setLookAndFeel(new com.formdev.flatlaf.FlatLightLaf());
-    } catch (Exception ex) {
-        System.err.println("Không thể khởi động FlatLaf!");
-    }
-    java.awt.EventQueue.invokeLater(new Runnable() {
-        public void run() {
-            new ChuanDoanPhoi().setVisible(true);
+        try {
+            com.formdev.flatlaf.FlatLightLaf.setup();
+
+            javax.swing.UIManager.setLookAndFeel(new com.formdev.flatlaf.FlatLightLaf());
+        } catch (Exception ex) {
+            System.err.println("Không thể khởi động FlatLaf!");
         }
-    });
+        java.awt.EventQueue.invokeLater(new Runnable() {
+            public void run() {
+                new ChuanDoanPhoi().setVisible(true);
+            }
+        });
     }
 
     // Variables declaration - do not modify//GEN-BEGIN:variables

@@ -10,324 +10,331 @@ import javax.swing.ImageIcon;
 import javax.swing.JOptionPane;
 import org.hibernate.Session;
 
-
 /**
  *
  * @author USER
  */
 public class MainKhachHang extends javax.swing.JFrame {
-        private java.util.List<ImageIcon> bannerImages = new java.util.ArrayList<>();
-        private int currentBannerIndex = 0;
-        private javax.swing.Timer bannerTimer;
-        private User loggedInUser;
-        private boolean isDarkMode = false;
-        private Customer currentCustomer;
-        public MainKhachHang(User loggedInUser) {
-    try {
-        com.formdev.flatlaf.FlatLightLaf.setup();
-        javax.swing.UIManager.setLookAndFeel(new com.formdev.flatlaf.FlatLightLaf());
-    } catch (Exception ex) {
-        System.err.println("Không thể khởi động FlatLaf cho MainKhachHang!");
-    }
-    initComponents(); 
-    lb_sangtoi.setCursor(new java.awt.Cursor(java.awt.Cursor.HAND_CURSOR)); // đổi con trỏ
-    lb_sangtoi.addMouseListener(new java.awt.event.MouseAdapter() {
-    @Override
-    public void mouseClicked(java.awt.event.MouseEvent e) {
-        toggleTheme();
-    }
-    });
-    this.loggedInUser = loggedInUser; 
-    initBanner(); 
-    javax.swing.SwingUtilities.invokeLater(this::refreshUserInfoIfNeeded); 
-    try {
-        java.net.URL iconUrl = getClass().getResource("/icon/Phoi.png");
-        if (iconUrl != null) {
-            ImageIcon icon = new ImageIcon(iconUrl);
-            pb_Phoi.setImage(icon.getImage());
-            pb_Phoi.setSizeMode(com.mycompany.doanjava.custom.JPictureBox.SizeMode.STRETCH);
-        } else {
-            System.err.println("Không tìm thấy icon Phoi.png");
-        }
-    } catch (Exception e) {
-        System.err.println("Lỗi khi tải icon Phổi: " + e.getMessage());
-    }
-     try {
-        java.net.URL iconUrl = getClass().getResource("/icon/icons8-gift-100.png");
-        if (iconUrl != null) {
-            ImageIcon icon = new ImageIcon(iconUrl);
-            pb_DoiQua.setImage(icon.getImage());
-            pb_DoiQua.setSizeMode(com.mycompany.doanjava.custom.JPictureBox.SizeMode.STRETCH);
-        } else {
-            System.err.println("Không tìm thấy icon Phoi.png");
-        }
-    } catch (Exception e) {
-        System.err.println("Lỗi khi tải icon Phổi: " + e.getMessage());
-    }
-     try {
-        java.net.URL iconUrl = getClass().getResource("/icon/review.png");
-        if (iconUrl != null) {
-            ImageIcon icon = new ImageIcon(iconUrl);
-            pb_TroGiup.setImage(icon.getImage());
-            pb_TroGiup.setSizeMode(com.mycompany.doanjava.custom.JPictureBox.SizeMode.STRETCH);
-        } else {
-            System.err.println("Không tìm thấy icon Phoi.png");
-        }
-    } catch (Exception e) {
-        System.err.println("Lỗi khi tải icon Phổi: " + e.getMessage());
-    }
-     try {
-        java.net.URL iconUrl = getClass().getResource("/icon/khambenh.png");
-        if (iconUrl != null) {
-            ImageIcon icon = new ImageIcon(iconUrl);
-            pb_KhamBenh.setImage(icon.getImage());
-            pb_KhamBenh.setSizeMode(com.mycompany.doanjava.custom.JPictureBox.SizeMode.STRETCH);
-        } else {
-            System.err.println("Không tìm thấy icon Phoi.png");
-        }
-    } catch (Exception e) {
-        System.err.println("Lỗi khi tải icon Phổi: " + e.getMessage());
-    }
-    try {
-        java.net.URL iconUrl = getClass().getResource("/icon/profilesetting.png");
-        if (iconUrl != null) {
-            ImageIcon icon = new ImageIcon(iconUrl);
-            pb_ProfileSetting.setImage(icon.getImage());
-            pb_ProfileSetting.setSizeMode(com.mycompany.doanjava.custom.JPictureBox.SizeMode.STRETCH);
-        } else {
-            System.err.println("Không tìm thấy icon Profile.png");
-        }
-    } catch (Exception e) {
-        System.err.println("Lỗi khi tải icon Profile: " + e.getMessage());
-    }
-     try {
-        java.net.URL iconUrl = getClass().getResource("/icon/icons8-pharmacy-shop-100.png");
-        if (iconUrl != null) {
-            ImageIcon icon = new ImageIcon(iconUrl);
-            pb_HieuThuoc.setImage(icon.getImage());
-            pb_HieuThuoc.setSizeMode(com.mycompany.doanjava.custom.JPictureBox.SizeMode.STRETCH);
-        } else {
-            System.err.println("Không tìm thấy icon Profile.png");
-        }
-    } catch (Exception e) {
-        System.err.println("Lỗi khi tải icon Profile: " + e.getMessage());
-    }
-     try {
-        java.net.URL iconUrl = getClass().getResource("/icon/icons8-drug-store-100.png");
-        if (iconUrl != null) {
-            ImageIcon icon = new ImageIcon(iconUrl);
-            pb_HieuThuoc.setImage(icon.getImage());
-            pb_HieuThuoc.setSizeMode(com.mycompany.doanjava.custom.JPictureBox.SizeMode.STRETCH);
-        } else {
-            System.err.println("Không tìm thấy icon Profile.png");
-        }
-    } catch (Exception e) {
-        System.err.println("Lỗi khi tải icon Profile: " + e.getMessage());
-    }
-    
-    try {
-        java.net.URL iconUrl = getClass().getResource("/icon/iconChucNang.png");
-        if (iconUrl != null) {
-            ImageIcon icon = new ImageIcon(iconUrl);
-            jPictureBox4.setImage(icon.getImage());
-            jPictureBox4.setSizeMode(com.mycompany.doanjava.custom.JPictureBox.SizeMode.STRETCH);
-        } else {
-            System.err.println("Không tìm thấy iconChucNang.png");
-        }
-    } catch (Exception e) {
-         System.err.println("Lỗi khi tải icon ChucNang: " + e.getMessage());
-    }
-}
-    private void initBanner() {
-    String resourcePath = "/banner"; // Thư mục banner trong resources
-    URL bannerFolderUrl = getClass().getResource(resourcePath);
-    
-    if (bannerFolderUrl == null) {
-        System.err.println("Không tìm thấy thư mục resources: " + resourcePath);
-        return;
-    }
 
-    File folder;
-    try {
-        folder = new File(bannerFolderUrl.toURI());
-    } catch (Exception e) {
-        System.err.println("Lỗi khi truy cập thư mục banner: " + e.getMessage());
-        return;
-    }
+    private java.util.List<ImageIcon> bannerImages = new java.util.ArrayList<>();
+    private int currentBannerIndex = 0;
+    private javax.swing.Timer bannerTimer;
+    private User loggedInUser;
+    private boolean isDarkMode = false;
+    private Customer currentCustomer;
 
-    File[] files = folder.listFiles((dir, name) ->
-            name.toLowerCase().endsWith(".jpg") || name.toLowerCase().endsWith(".png")
-    );
-
-    if (files == null || files.length == 0) {
-        System.err.println("⚠️ Không có ảnh nào trong thư mục " + resourcePath);
-        return;
-    }
-
-    for (File file : files) {
-        // Tải ảnh qua URL của nó để hoạt động cả trong IDE và JAR
+    public MainKhachHang(User loggedInUser) {
         try {
-            URL fileUrl = file.toURI().toURL();
-            bannerImages.add(new ImageIcon(fileUrl));
-        } catch (Exception e) {
-            System.err.println("Lỗi khi tải banner: " + file.getName());
-        }
-    }
-
-    if (bannerImages.isEmpty()) return; // Kiểm tra lại
-    
-    showBannerImage(); // Hiển thị ảnh đầu tiên
-    bannerTimer = new javax.swing.Timer(3000, e -> nextBannerImage());
-    bannerTimer.start();
-}
-private void toggleTheme() {
-     try {
-        if (isDarkMode) {
             com.formdev.flatlaf.FlatLightLaf.setup();
             javax.swing.UIManager.setLookAndFeel(new com.formdev.flatlaf.FlatLightLaf());
-            lb_sangtoi.setIcon(new javax.swing.ImageIcon(getClass().getResource("/icon/icons8-light-on-32.png"))); 
-        } else {
-            com.formdev.flatlaf.FlatDarkLaf.setup();
-            javax.swing.UIManager.setLookAndFeel(new com.formdev.flatlaf.FlatDarkLaf());
-            lb_sangtoi.setIcon(new javax.swing.ImageIcon(getClass().getResource("/icon/icons8-dark-mode-32.png"))); 
+        } catch (Exception ex) {
+            System.err.println("Không thể khởi động FlatLaf cho MainKhachHang!");
         }
-        javax.swing.SwingUtilities.updateComponentTreeUI(this);
-        this.pack(); 
-        isDarkMode = !isDarkMode;
-
-    } catch (Exception ex) {
-        System.err.println("❌ Không thể đổi giao diện FlatLaf: " + ex.getMessage());
-    }
-}
-private void showBannerImage() {
-    if (bannerImages.isEmpty()) return;
-    ImageIcon icon = bannerImages.get(currentBannerIndex);
-    Image img = icon.getImage();
-    jPictureBox3.setImage(img);
-    jPictureBox3.setSizeMode(com.mycompany.doanjava.custom.JPictureBox.SizeMode.STRETCH);
-}
-
-private void nextBannerImage() {
-    if (bannerImages.isEmpty()) return;
-    currentBannerIndex = (currentBannerIndex + 1) % bannerImages.size();
-    showBannerImage();
-}
-public void refreshUserInfoIfNeeded() {
-    Session session = null;
-    Customer customer = null; // Biến local để giữ kết quả truy vấn
-    String chuaCapNhat = "chưa cập nhật";
-    this.currentCustomer = customer;
-    
-    // << XÓA DÒNG "this.currentCustomer = customer;" KHỎI ĐÂY >>
-
-    if (loggedInUser == null) {
-        System.err.println("Lỗi: loggedInUser is null in refreshUserInfoIfNeeded.");
-        return;
-    }
-    
-    try {
-        session = HibernateUtil.getSessionFactory().openSession();
-        // Lấy lại User từ DB để cập nhật tên
-        User updatedUser = session.get(User.class, loggedInUser.getUserID());
-        if (updatedUser != null) {
-            loggedInUser = updatedUser; // Cập nhật đối tượng user hiện tại
+        initComponents();
+        lb_sangtoi.setCursor(new java.awt.Cursor(java.awt.Cursor.HAND_CURSOR));
+        lb_sangtoi.addMouseListener(new java.awt.event.MouseAdapter() {
+            @Override
+            public void mouseClicked(java.awt.event.MouseEvent e) {
+                toggleTheme();
+            }
+        });
+        this.loggedInUser = loggedInUser;
+        initBanner();
+        javax.swing.SwingUtilities.invokeLater(this::refreshUserInfoIfNeeded);
+        try {
+            java.net.URL iconUrl = getClass().getResource("/icon/Phoi.png");
+            if (iconUrl != null) {
+                ImageIcon icon = new ImageIcon(iconUrl);
+                pb_Phoi.setImage(icon.getImage());
+                pb_Phoi.setSizeMode(com.mycompany.doanjava.custom.JPictureBox.SizeMode.STRETCH);
+            } else {
+                System.err.println("Không tìm thấy icon Phoi.png");
+            }
+        } catch (Exception e) {
+            System.err.println("Lỗi khi tải icon Phổi: " + e.getMessage());
         }
-        
-        // Tải Customer vào biến local
-        customer = session.createQuery("FROM Customer c WHERE c.user.userID = :userId", Customer.class)
-                          .setParameter("userId", loggedInUser.getUserID())
-                          .uniqueResult();
-                          
-    } catch (Exception e) {
-        System.err.println("Lỗi khi tải thông tin khách hàng: " + e.getMessage());
-        e.printStackTrace();
-        JOptionPane.showMessageDialog(this, "Không thể tải thông tin khách hàng. Vui lòng thử lại.", "Lỗi Dữ Liệu", JOptionPane.ERROR_MESSAGE);
-    } finally {
-        if (session != null) session.close();
+        try {
+            java.net.URL iconUrl = getClass().getResource("/icon/icons8-gift-100.png");
+            if (iconUrl != null) {
+                ImageIcon icon = new ImageIcon(iconUrl);
+                pb_DoiQua.setImage(icon.getImage());
+                pb_DoiQua.setSizeMode(com.mycompany.doanjava.custom.JPictureBox.SizeMode.STRETCH);
+            } else {
+                System.err.println("Không tìm thấy icon Phoi.png");
+            }
+        } catch (Exception e) {
+            System.err.println("Lỗi khi tải icon Phổi: " + e.getMessage());
+        }
+        try {
+            java.net.URL iconUrl = getClass().getResource("/icon/review.png");
+            if (iconUrl != null) {
+                ImageIcon icon = new ImageIcon(iconUrl);
+                pb_TroGiup.setImage(icon.getImage());
+                pb_TroGiup.setSizeMode(com.mycompany.doanjava.custom.JPictureBox.SizeMode.STRETCH);
+            } else {
+                System.err.println("Không tìm thấy icon Phoi.png");
+            }
+        } catch (Exception e) {
+            System.err.println("Lỗi khi tải icon Phổi: " + e.getMessage());
+        }
+        try {
+            java.net.URL iconUrl = getClass().getResource("/icon/khambenh.png");
+            if (iconUrl != null) {
+                ImageIcon icon = new ImageIcon(iconUrl);
+                pb_KhamBenh.setImage(icon.getImage());
+                pb_KhamBenh.setSizeMode(com.mycompany.doanjava.custom.JPictureBox.SizeMode.STRETCH);
+            } else {
+                System.err.println("Không tìm thấy icon Phoi.png");
+            }
+        } catch (Exception e) {
+            System.err.println("Lỗi khi tải icon Phổi: " + e.getMessage());
+        }
+        try {
+            java.net.URL iconUrl = getClass().getResource("/icon/profilesetting.png");
+            if (iconUrl != null) {
+                ImageIcon icon = new ImageIcon(iconUrl);
+                pb_ProfileSetting.setImage(icon.getImage());
+                pb_ProfileSetting.setSizeMode(com.mycompany.doanjava.custom.JPictureBox.SizeMode.STRETCH);
+            } else {
+                System.err.println("Không tìm thấy icon Profile.png");
+            }
+        } catch (Exception e) {
+            System.err.println("Lỗi khi tải icon Profile: " + e.getMessage());
+        }
+        try {
+            java.net.URL iconUrl = getClass().getResource("/icon/icons8-pharmacy-shop-100.png");
+            if (iconUrl != null) {
+                ImageIcon icon = new ImageIcon(iconUrl);
+                pb_HieuThuoc.setImage(icon.getImage());
+                pb_HieuThuoc.setSizeMode(com.mycompany.doanjava.custom.JPictureBox.SizeMode.STRETCH);
+            } else {
+                System.err.println("Không tìm thấy icon Profile.png");
+            }
+        } catch (Exception e) {
+            System.err.println("Lỗi khi tải icon Profile: " + e.getMessage());
+        }
+        try {
+            java.net.URL iconUrl = getClass().getResource("/icon/icons8-drug-store-100.png");
+            if (iconUrl != null) {
+                ImageIcon icon = new ImageIcon(iconUrl);
+                pb_HieuThuoc.setImage(icon.getImage());
+                pb_HieuThuoc.setSizeMode(com.mycompany.doanjava.custom.JPictureBox.SizeMode.STRETCH);
+            } else {
+                System.err.println("Không tìm thấy icon Profile.png");
+            }
+        } catch (Exception e) {
+            System.err.println("Lỗi khi tải icon Profile: " + e.getMessage());
+        }
+
+        try {
+            java.net.URL iconUrl = getClass().getResource("/icon/iconChucNang.png");
+            if (iconUrl != null) {
+                ImageIcon icon = new ImageIcon(iconUrl);
+                jPictureBox4.setImage(icon.getImage());
+                jPictureBox4.setSizeMode(com.mycompany.doanjava.custom.JPictureBox.SizeMode.STRETCH);
+            } else {
+                System.err.println("Không tìm thấy iconChucNang.png");
+            }
+        } catch (Exception e) {
+            System.err.println("Lỗi khi tải icon ChucNang: " + e.getMessage());
+        }
     }
 
-    // << *** THÊM DÒNG SỬA LỖI VÀO ĐÂY *** >>
-    // Gán kết quả truy vấn (dù null hay không) cho biến TOÀN CỤC (class variable)
-    this.currentCustomer = customer; 
-    
-    // --- Cập nhật thông tin lên các JLabel ---
-    lbl_Ten.setText(loggedInUser.getFullName() != null ? loggedInUser.getFullName() : chuaCapNhat);
-    lbl_Email.setText(loggedInUser.getEmail() != null ? loggedInUser.getEmail() : chuaCapNhat);
-    
-    // Code bên dưới vẫn dùng biến local 'customer' để cập nhật giao diện
-    if (customer != null) { 
-        lbl_SoDienThoat.setText(customer.getPhone() != null && !customer.getPhone().isEmpty() ? customer.getPhone() : chuaCapNhat);
-        lbl_Gender.setText(customer.getGender() != null && !customer.getGender().isEmpty() ? customer.getGender() : chuaCapNhat);
-        lbl_DiaChi.setText(customer.getAddress() != null && !customer.getAddress().isEmpty() ? customer.getAddress() : chuaCapNhat);
-        
-        String avatarFileName = customer.getAvatar();
-        if (avatarFileName != null && !avatarFileName.isEmpty()) {
+    private void initBanner() {
+        String resourcePath = "/banner";
+        URL bannerFolderUrl = getClass().getResource(resourcePath);
+
+        if (bannerFolderUrl == null) {
+            System.err.println("Không tìm thấy thư mục resources: " + resourcePath);
+            return;
+        }
+
+        File folder;
+        try {
+            folder = new File(bannerFolderUrl.toURI());
+        } catch (Exception e) {
+            System.err.println("Lỗi khi truy cập thư mục banner: " + e.getMessage());
+            return;
+        }
+
+        File[] files = folder.listFiles((dir, name)
+                -> name.toLowerCase().endsWith(".jpg") || name.toLowerCase().endsWith(".png")
+        );
+
+        if (files == null || files.length == 0) {
+            System.err.println(" Không có ảnh nào trong thư mục " + resourcePath);
+            return;
+        }
+
+        for (File file : files) {
+
             try {
-                URL avatarUrl = null;
-                try {
-                    File jarDir = new File(MainKhachHang.class.getProtectionDomain().getCodeSource().getLocation().toURI()).getParentFile();
-                    File avatarFile = new File(jarDir, "AvatarKhachHang" + File.separator + avatarFileName); 
-                    if (avatarFile.exists() && avatarFile.isFile()) {
-                        avatarUrl = avatarFile.toURI().toURL();
-                    }
-                } catch (Exception e) { }
+                URL fileUrl = file.toURI().toURL();
+                bannerImages.add(new ImageIcon(fileUrl));
+            } catch (Exception e) {
+                System.err.println("Lỗi khi tải banner: " + file.getName());
+            }
+        }
 
-                if (avatarUrl == null) {
-                    avatarUrl = getClass().getResource("/AvatarKhachHang/" + avatarFileName); 
-                }
-                
-                if (avatarUrl != null) {
-                    ImageIcon avatarIcon = new ImageIcon(avatarUrl);
-                    int w = pb_avatar.getWidth() > 0 ? pb_avatar.getWidth() : 87;
-                    int h = pb_avatar.getHeight() > 0 ? pb_avatar.getHeight() : 81;
-                    Image img = avatarIcon.getImage().getScaledInstance(w, h, Image.SCALE_SMOOTH);
-                    pb_avatar.setImage(img);
-                    pb_avatar.setSizeMode(com.mycompany.doanjava.custom.JPictureBox.SizeMode.STRETCH);
-                } else {
+        if (bannerImages.isEmpty()) {
+            return;
+        }
+
+        showBannerImage();
+        bannerTimer = new javax.swing.Timer(3000, e -> nextBannerImage());
+        bannerTimer.start();
+    }
+
+    private void toggleTheme() {
+        try {
+            if (isDarkMode) {
+                com.formdev.flatlaf.FlatLightLaf.setup();
+                javax.swing.UIManager.setLookAndFeel(new com.formdev.flatlaf.FlatLightLaf());
+                lb_sangtoi.setIcon(new javax.swing.ImageIcon(getClass().getResource("/icon/icons8-light-on-32.png")));
+            } else {
+                com.formdev.flatlaf.FlatDarkLaf.setup();
+                javax.swing.UIManager.setLookAndFeel(new com.formdev.flatlaf.FlatDarkLaf());
+                lb_sangtoi.setIcon(new javax.swing.ImageIcon(getClass().getResource("/icon/icons8-dark-mode-32.png")));
+            }
+            javax.swing.SwingUtilities.updateComponentTreeUI(this);
+            this.pack();
+            isDarkMode = !isDarkMode;
+
+        } catch (Exception ex) {
+            System.err.println("Không thể đổi giao diện FlatLaf: " + ex.getMessage());
+        }
+    }
+
+    private void showBannerImage() {
+        if (bannerImages.isEmpty()) {
+            return;
+        }
+        ImageIcon icon = bannerImages.get(currentBannerIndex);
+        Image img = icon.getImage();
+        jPictureBox3.setImage(img);
+        jPictureBox3.setSizeMode(com.mycompany.doanjava.custom.JPictureBox.SizeMode.STRETCH);
+    }
+
+    private void nextBannerImage() {
+        if (bannerImages.isEmpty()) {
+            return;
+        }
+        currentBannerIndex = (currentBannerIndex + 1) % bannerImages.size();
+        showBannerImage();
+    }
+
+    public void refreshUserInfoIfNeeded() {
+        Session session = null;
+        Customer customer = null;
+        String chuaCapNhat = "chưa cập nhật";
+        this.currentCustomer = customer;
+
+        if (loggedInUser == null) {
+            System.err.println("Lỗi: loggedInUser is null in refreshUserInfoIfNeeded.");
+            return;
+        }
+
+        try {
+            session = HibernateUtil.getSessionFactory().openSession();
+
+            User updatedUser = session.get(User.class, loggedInUser.getUserID());
+            if (updatedUser != null) {
+                loggedInUser = updatedUser;
+            }
+
+            customer = session.createQuery("FROM Customer c WHERE c.user.userID = :userId", Customer.class)
+                    .setParameter("userId", loggedInUser.getUserID())
+                    .uniqueResult();
+
+        } catch (Exception e) {
+            System.err.println("Lỗi khi tải thông tin khách hàng: " + e.getMessage());
+            e.printStackTrace();
+            JOptionPane.showMessageDialog(this, "Không thể tải thông tin khách hàng. Vui lòng thử lại.", "Lỗi Dữ Liệu", JOptionPane.ERROR_MESSAGE);
+        } finally {
+            if (session != null) {
+                session.close();
+            }
+        }
+
+        this.currentCustomer = customer;
+
+        lbl_Ten.setText(loggedInUser.getFullName() != null ? loggedInUser.getFullName() : chuaCapNhat);
+        lbl_Email.setText(loggedInUser.getEmail() != null ? loggedInUser.getEmail() : chuaCapNhat);
+
+        if (customer != null) {
+            lbl_SoDienThoat.setText(customer.getPhone() != null && !customer.getPhone().isEmpty() ? customer.getPhone() : chuaCapNhat);
+            lbl_Gender.setText(customer.getGender() != null && !customer.getGender().isEmpty() ? customer.getGender() : chuaCapNhat);
+            lbl_DiaChi.setText(customer.getAddress() != null && !customer.getAddress().isEmpty() ? customer.getAddress() : chuaCapNhat);
+
+            String avatarFileName = customer.getAvatar();
+            if (avatarFileName != null && !avatarFileName.isEmpty()) {
+                try {
+                    URL avatarUrl = null;
+                    try {
+                        File jarDir = new File(MainKhachHang.class.getProtectionDomain().getCodeSource().getLocation().toURI()).getParentFile();
+                        File avatarFile = new File(jarDir, "AvatarKhachHang" + File.separator + avatarFileName);
+                        if (avatarFile.exists() && avatarFile.isFile()) {
+                            avatarUrl = avatarFile.toURI().toURL();
+                        }
+                    } catch (Exception e) {
+                    }
+
+                    if (avatarUrl == null) {
+                        avatarUrl = getClass().getResource("/AvatarKhachHang/" + avatarFileName);
+                    }
+
+                    if (avatarUrl != null) {
+                        ImageIcon avatarIcon = new ImageIcon(avatarUrl);
+                        int w = pb_avatar.getWidth() > 0 ? pb_avatar.getWidth() : 87;
+                        int h = pb_avatar.getHeight() > 0 ? pb_avatar.getHeight() : 81;
+                        Image img = avatarIcon.getImage().getScaledInstance(w, h, Image.SCALE_SMOOTH);
+                        pb_avatar.setImage(img);
+                        pb_avatar.setSizeMode(com.mycompany.doanjava.custom.JPictureBox.SizeMode.STRETCH);
+                    } else {
+                        setDefaultAvatar();
+                    }
+                } catch (Exception e) {
                     setDefaultAvatar();
                 }
-            } catch (Exception e) {
+            } else {
                 setDefaultAvatar();
             }
         } else {
-            setDefaultAvatar();
-        }
-    } else {
-        // Không tìm thấy Customer
-        lbl_SoDienThoat.setText(chuaCapNhat);
-        lbl_Gender.setText(chuaCapNhat);
-        lbl_DiaChi.setText(chuaCapNhat);
-        setDefaultAvatar();
-        System.err.println("Không tìm thấy thông tin Customer cho UserID: " + loggedInUser.getUserID());
-    }
-}
-private void setDefaultAvatar() {
-    try {
-        // Lấy URL của ảnh mặc định từ thư mục resources/icon
-        java.net.URL defaultUrl = getClass().getResource("/icon/avatarnull.png");
 
-        if (defaultUrl != null) {
-            ImageIcon defaultIcon = new ImageIcon(defaultUrl);
-            int w = pb_avatar.getWidth() > 0 ? pb_avatar.getWidth() : 87;
-            int h = pb_avatar.getHeight() > 0 ? pb_avatar.getHeight() : 81;
-            
-            // Scale ảnh cho mượt
-            Image img = defaultIcon.getImage().getScaledInstance(w, h, Image.SCALE_SMOOTH);
-            
-            // Đặt ảnh đã scale vào JPictureBox
-            pb_avatar.setImage(img);
-            pb_avatar.setSizeMode(com.mycompany.doanjava.custom.JPictureBox.SizeMode.STRETCH);
-        } else {
-            // Nếu không tìm thấy file ảnh mặc định
-            System.err.println("❌ Không tìm thấy ảnh mặc định: /icon/avatarnull.png");
-            pb_avatar.setImage((Image) null); // Xóa ảnh
+            lbl_SoDienThoat.setText(chuaCapNhat);
+            lbl_Gender.setText(chuaCapNhat);
+            lbl_DiaChi.setText(chuaCapNhat);
+            setDefaultAvatar();
+            System.err.println("Không tìm thấy thông tin Customer cho UserID: " + loggedInUser.getUserID());
         }
-    } catch (Exception e) {
-        // Nếu có lỗi khác (ví dụ: file bị hỏng)
-        System.err.println("❌ Lỗi khi hiển thị avatar mặc định: " + e.getMessage());
-        pb_avatar.setImage((Image) null); // Xóa ảnh
     }
-}
+
+    private void setDefaultAvatar() {
+        try {
+
+            java.net.URL defaultUrl = getClass().getResource("/icon/avatarnull.png");
+
+            if (defaultUrl != null) {
+                ImageIcon defaultIcon = new ImageIcon(defaultUrl);
+                int w = pb_avatar.getWidth() > 0 ? pb_avatar.getWidth() : 87;
+                int h = pb_avatar.getHeight() > 0 ? pb_avatar.getHeight() : 81;
+
+                Image img = defaultIcon.getImage().getScaledInstance(w, h, Image.SCALE_SMOOTH);
+
+                pb_avatar.setImage(img);
+                pb_avatar.setSizeMode(com.mycompany.doanjava.custom.JPictureBox.SizeMode.STRETCH);
+            } else {
+
+                System.err.println(" Không tìm thấy ảnh mặc định: /icon/avatarnull.png");
+                pb_avatar.setImage((Image) null);
+            }
+        } catch (Exception e) {
+
+            System.err.println(" Lỗi khi hiển thị avatar mặc định: " + e.getMessage());
+            pb_avatar.setImage((Image) null);
+        }
+    }
+
     @SuppressWarnings("unchecked")
     // <editor-fold defaultstate="collapsed" desc="Generated Code">//GEN-BEGIN:initComponents
     private void initComponents() {
@@ -682,7 +689,7 @@ private void setDefaultAvatar() {
     }//GEN-LAST:event_pb_PhoiMouseClicked
 
     private void pb_HieuThuocMouseClicked(java.awt.event.MouseEvent evt) {//GEN-FIRST:event_pb_HieuThuocMouseClicked
-        Pharmacy ph=new Pharmacy(this, loggedInUser);
+        Pharmacy ph = new Pharmacy(this, loggedInUser);
         ph.setVisible(true);
         this.setVisible(false);
     }//GEN-LAST:event_pb_HieuThuocMouseClicked
@@ -690,55 +697,33 @@ private void setDefaultAvatar() {
     private void pb_ProfileSettingMouseClicked(java.awt.event.MouseEvent evt) {//GEN-FIRST:event_pb_ProfileSettingMouseClicked
         ProfileSetting pf = new ProfileSetting(this, loggedInUser);
         pf.setVisible(true);
-       this.setVisible(false);
+        this.setVisible(false);
     }//GEN-LAST:event_pb_ProfileSettingMouseClicked
 
     private void pb_DoiQuaMouseClicked(java.awt.event.MouseEvent evt) {//GEN-FIRST:event_pb_DoiQuaMouseClicked
         DoiQua dq = new DoiQua(this, loggedInUser);
-       dq.setVisible(true);
-       this.setVisible(false);
+        dq.setVisible(true);
+        this.setVisible(false);
     }//GEN-LAST:event_pb_DoiQuaMouseClicked
 
     private void pb_TroGiupMouseClicked(java.awt.event.MouseEvent evt) {//GEN-FIRST:event_pb_TroGiupMouseClicked
-        DanhGia tg=new DanhGia(this,loggedInUser);
+        DanhGia tg = new DanhGia(this, loggedInUser);
         tg.setVisible(true);
         this.setVisible(false);
     }//GEN-LAST:event_pb_TroGiupMouseClicked
 
     private void pb_KhamBenhMouseClicked(java.awt.event.MouseEvent evt) {//GEN-FIRST:event_pb_KhamBenhMouseClicked
-     KhamBenh kb = new KhamBenh(this, loggedInUser);
-     kb.setVisible(true);
-    this.setVisible(false);
+        KhamBenh kb = new KhamBenh(this, loggedInUser);
+        kb.setVisible(true);
+        this.setVisible(false);
     }//GEN-LAST:event_pb_KhamBenhMouseClicked
 
     private void jLabel13MouseClicked(java.awt.event.MouseEvent evt) {//GEN-FIRST:event_jLabel13MouseClicked
-       LoginChinh lg=new LoginChinh();
-       lg.setVisible(true);
-       this.dispose();
+        LoginChinh lg = new LoginChinh();
+        lg.setVisible(true);
+        this.dispose();
     }//GEN-LAST:event_jLabel13MouseClicked
 
-    public static void main(String args[]) {
-    try {
-        com.formdev.flatlaf.FlatDarkLaf.setup();
-        javax.swing.UIManager.setLookAndFeel(new com.formdev.flatlaf.FlatDarkLaf());
-    } catch (Exception ex) {
-        System.err.println("Không thể khởi động FlatLaf!");
-    }
-
-    java.awt.EventQueue.invokeLater(new Runnable() {
-        public void run() {
-            User dummyUser = new User();
-            dummyUser.setUserID(99); // ID tạm
-            dummyUser.setEmail("test@khachhang.com");
-            dummyUser.setFullName("Khách Hàng Test");
-            dummyUser.setRole("KhachHang"); // Đặt vai trò là KhachHang
-            dummyUser.setActive(true);
-            dummyUser.setVerified(true);
-
-            new MainKhachHang(dummyUser).setVisible(true);
-        }
-    });
-}
     // Variables declaration - do not modify//GEN-BEGIN:variables
     private javax.swing.JLabel jLabel1;
     private javax.swing.JLabel jLabel10;

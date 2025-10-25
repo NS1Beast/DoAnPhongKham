@@ -9,9 +9,9 @@ import java.math.BigDecimal;
 public class Medicine {
     @Id
     @GeneratedValue(strategy = GenerationType.IDENTITY)
-    @Column(name = "MedicineID") // Ánh xạ tới cột DB
-    private int medicineID; // Tên biến Java chuẩn
-    @Column(name = "MedicineName", nullable = false) // Giả sử tên thuốc không được null
+    @Column(name = "MedicineID") 
+    private int medicineID; 
+    @Column(name = "MedicineName", nullable = false) 
     private String medicineName;
     @Column(name = "Unit")
     private String unit;
@@ -25,11 +25,11 @@ public class Medicine {
     @Column(name = "Price", precision = 10, scale = 2)
     private BigDecimal price;
 
-    // << THÊM MỚI: Cột hình ảnh >>
+    
     @Column(name = "HinhAnh")
-    private String hinhAnh; // Lưu đường dẫn hoặc tên file ảnh
+    private String hinhAnh; 
 
-    // ===== Getter & Setter =====
+    
 
     public int getMedicineID() {
         return medicineID;

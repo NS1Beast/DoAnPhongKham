@@ -1,16 +1,16 @@
 /*
- * Click nbfs://nbhost/SystemFileSystem/Templates/Licenses/license-default.txt to change this license
- * Click nbfs://nbhost/SystemFileSystem/Templates/GUIForms/JFrame.java to edit this template
+ * Click nbfs:
+ * Click nbfs:
  */
 package com.mycompany.doanjava;
 
 import com.mycompany.doanjava.model.User;
 import com.mycompany.doanjava.util.EmailUtil;
 import java.net.URL;
-import java.security.SecureRandom; 
+import java.security.SecureRandom;
 import javax.swing.JOptionPane;
 import javax.swing.Timer;
-import org.mindrot.jbcrypt.BCrypt; 
+import org.mindrot.jbcrypt.BCrypt;
 
 /**
  *
@@ -219,18 +219,17 @@ public class ForgotPassword extends javax.swing.JFrame {
     }// </editor-fold>//GEN-END:initComponents
 
     private void bt_DNActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_bt_DNActionPerformed
-         LoginChinh lg=new LoginChinh();
-         lg.setVisible(true);
-         this.setVisible(false);
+        LoginChinh lg = new LoginChinh();
+        lg.setVisible(true);
+        this.setVisible(false);
     }//GEN-LAST:event_bt_DNActionPerformed
 
     private void bt_QMKActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_bt_QMKActionPerformed
-    String email = txt_TK.getText().trim();
+        String email = txt_TK.getText().trim();
         String otpInput = new String(txt_OTP.getPassword()).trim();
         String newPassword = new String(txt_MK1.getPassword()).trim();
         String confirmPassword = new String(txt_MK2.getPassword()).trim();
 
-        // Kiểm tra thông tin nhập
         if (email.isEmpty() || otpInput.isEmpty() || newPassword.isEmpty() || confirmPassword.isEmpty()) {
             JOptionPane.showMessageDialog(this, "Vui lòng điền đầy đủ thông tin!");
             return;
@@ -248,16 +247,15 @@ public class ForgotPassword extends javax.swing.JFrame {
             session = com.mycompany.doanjava.util.HibernateUtil.getSessionFactory().openSession();
             transaction = session.beginTransaction();
 
-            // << SỬA 1: Sửa HQL cho đúng tên thuộc tính là "used"
             com.mycompany.doanjava.model.OTP otp = null;
             try {
                 otp = session.createQuery(
                         "FROM OTP o WHERE o.email = :email AND o.otpCode = :code AND o.used = false AND o.expiredAt > CURRENT_TIMESTAMP",
                         com.mycompany.doanjava.model.OTP.class
                 )
-                .setParameter("email", email)
-                .setParameter("code", otpInput)
-                .uniqueResult();
+                        .setParameter("email", email)
+                        .setParameter("code", otpInput)
+                        .uniqueResult();
 
                 if (otp == null) {
                     JOptionPane.showMessageDialog(this, "OTP không hợp lệ hoặc đã hết hạn!");
@@ -269,24 +267,20 @@ public class ForgotPassword extends javax.swing.JFrame {
                 return;
             }
 
-            // Lấy user theo email
             User user = session.createQuery("FROM User u WHERE u.email = :email", User.class)
-                               .setParameter("email", email)
-                               .uniqueResult();
-            
-            // << SỬA 2: So sánh mật khẩu mới với mật khẩu cũ đã băm một cách chính xác
+                    .setParameter("email", email)
+                    .uniqueResult();
+
             if (user != null && BCrypt.checkpw(newPassword, user.getPassword())) {
                 JOptionPane.showMessageDialog(this, "Mật khẩu mới không được trùng mật khẩu cũ!");
                 return;
             }
 
-            // << SỬA 3: Băm mật khẩu mới trước khi cập nhật
             String NewPassword = BCrypt.hashpw(newPassword, BCrypt.gensalt(12));
-            user.setPassword(NewPassword); 
+            user.setPassword(NewPassword);
             session.merge(user);
 
-            // Đánh dấu OTP đã dùng
-            otp.setUsed(true); 
+            otp.setUsed(true);
             session.merge(otp);
 
             transaction.commit();
@@ -307,14 +301,18 @@ public class ForgotPassword extends javax.swing.JFrame {
         } catch (Exception ex) {
             ex.printStackTrace();
             JOptionPane.showMessageDialog(this, "Lỗi hệ thống: " + ex.getMessage());
-            if (transaction != null) transaction.rollback();
+            if (transaction != null) {
+                transaction.rollback();
+            }
         } finally {
-            if (session != null) session.close();
+            if (session != null) {
+                session.close();
+            }
         }
     }//GEN-LAST:event_bt_QMKActionPerformed
 
     private void bt_DKActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_bt_DKActionPerformed
-        Register re=new Register();
+        Register re = new Register();
         re.setVisible(true);
         this.dispose();
     }//GEN-LAST:event_bt_DKActionPerformed
@@ -325,12 +323,11 @@ public class ForgotPassword extends javax.swing.JFrame {
             JOptionPane.showMessageDialog(this, "Vui lòng nhập Email!");
             return;
         }
-        
-        // << SỬA 1: Kiểm tra email có tồn tại trong DB không
+
         try (var session = com.mycompany.doanjava.util.HibernateUtil.getSessionFactory().openSession()) {
             User user = session.createQuery("FROM User WHERE email = :email", User.class)
-                               .setParameter("email", email)
-                               .uniqueResult();
+                    .setParameter("email", email)
+                    .uniqueResult();
             if (user == null) {
                 JOptionPane.showMessageDialog(this, "Email không tồn tại trong hệ thống!");
                 return;
@@ -341,29 +338,25 @@ public class ForgotPassword extends javax.swing.JFrame {
             return;
         }
 
-        // << SỬA 2: Dùng SecureRandom để tạo mã OTP an toàn hơn
         SecureRandom random = new SecureRandom();
         String otpCode = String.valueOf(100000 + random.nextInt(900000));
 
-        // Gửi email
         boolean success = EmailUtil.sendOTP(email, otpCode);
         if (success) {
             JOptionPane.showMessageDialog(this, "OTP đã gửi đến email của bạn!");
-            
-            // << SỬA 3: Cải thiện UX, vô hiệu hóa nút "Lấy mã" trong 60 giây
+
             bt_MaOTP.setEnabled(false);
             Timer timer = new Timer(60000, e -> bt_MaOTP.setEnabled(true));
             timer.setRepeats(false);
             timer.start();
 
-            // Lưu OTP vào database
             try (var session = com.mycompany.doanjava.util.HibernateUtil.getSessionFactory().openSession()) {
                 var transaction = session.beginTransaction();
                 var otp = new com.mycompany.doanjava.model.OTP();
                 otp.setEmail(email);
                 otp.setOtpCode(otpCode);
                 otp.setUsed(false);
-                otp.setExpiredAt(java.sql.Timestamp.valueOf(java.time.LocalDateTime.now().plusMinutes(5))); // hết hạn sau 5 phút
+                otp.setExpiredAt(java.sql.Timestamp.valueOf(java.time.LocalDateTime.now().plusMinutes(5)));
                 session.persist(otp);
                 transaction.commit();
             } catch (Exception ex) {
@@ -376,28 +369,28 @@ public class ForgotPassword extends javax.swing.JFrame {
     }//GEN-LAST:event_bt_MaOTPActionPerformed
 
     private void formWindowOpened(java.awt.event.WindowEvent evt) {//GEN-FIRST:event_formWindowOpened
-         jPictureBox1.setSizeMode(com.mycompany.doanjava.custom.JPictureBox.SizeMode.STRETCH);
-         URL url = getClass().getResource("/Picture/gioithieu.jpg");
-    System.out.println("URL ảnh: " + url);
-    if (url != null) {
-        jPictureBox1.setImage(new javax.swing.ImageIcon(url).getImage());
-    } else {
-        System.out.println(" Không tìm thấy ảnh!");
-    }
+        jPictureBox1.setSizeMode(com.mycompany.doanjava.custom.JPictureBox.SizeMode.STRETCH);
+        URL url = getClass().getResource("/Picture/gioithieu.jpg");
+        System.out.println("URL ảnh: " + url);
+        if (url != null) {
+            jPictureBox1.setImage(new javax.swing.ImageIcon(url).getImage());
+        } else {
+            System.out.println(" Không tìm thấy ảnh!");
+        }
     }//GEN-LAST:event_formWindowOpened
 
     public static void main(String args[]) {
-       try {
-        com.formdev.flatlaf.FlatLightLaf.setup();
-        javax.swing.UIManager.setLookAndFeel(new com.formdev.flatlaf.FlatLightLaf());
-    } catch (Exception ex) {
-        System.err.println("Không thể khởi động FlatLaf!");
-    }
-    java.awt.EventQueue.invokeLater(new Runnable() {
-        public void run() {
-            new ForgotPassword().setVisible(true);
+        try {
+            com.formdev.flatlaf.FlatLightLaf.setup();
+            javax.swing.UIManager.setLookAndFeel(new com.formdev.flatlaf.FlatLightLaf());
+        } catch (Exception ex) {
+            System.err.println("Không thể khởi động FlatLaf!");
         }
-    });
+        java.awt.EventQueue.invokeLater(new Runnable() {
+            public void run() {
+                new ForgotPassword().setVisible(true);
+            }
+        });
     }
 
     // Variables declaration - do not modify//GEN-BEGIN:variables

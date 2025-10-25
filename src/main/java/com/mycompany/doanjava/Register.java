@@ -1,6 +1,6 @@
 /*
- * Click nbfs://nbhost/SystemFileSystem/Templates/Licenses/license-default.txt to change this license
- * Click nbfs://nbhost/SystemFileSystem/Templates/GUIForms/JFrame.java to edit this template
+ * Click nbfs:
+ * Click nbfs:
  */
 package com.mycompany.doanjava;
 
@@ -9,7 +9,7 @@ import com.mycompany.doanjava.model.Staff;
 import com.mycompany.doanjava.model.User;
 import com.mycompany.doanjava.util.EmailUtil;
 import java.net.URL;
-import java.security.SecureRandom; 
+import java.security.SecureRandom;
 import javax.swing.JOptionPane;
 import org.mindrot.jbcrypt.BCrypt;
 
@@ -18,7 +18,6 @@ import org.mindrot.jbcrypt.BCrypt;
  * @author USER
  */
 public class Register extends javax.swing.JFrame {
-
 
     public Register() {
         initComponents();
@@ -150,29 +149,28 @@ public class Register extends javax.swing.JFrame {
     }// </editor-fold>//GEN-END:initComponents
 
     private void bt_DNActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_bt_DNActionPerformed
-         LoginChinh lg=new LoginChinh();
-         lg.setVisible(true);
-         this.setVisible(false);
+        LoginChinh lg = new LoginChinh();
+        lg.setVisible(true);
+        this.setVisible(false);
     }//GEN-LAST:event_bt_DNActionPerformed
 
     private void bt_QMKActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_bt_QMKActionPerformed
-        ForgotPassword fg=new ForgotPassword();
+        ForgotPassword fg = new ForgotPassword();
         this.dispose();
         fg.setVisible(true);
     }//GEN-LAST:event_bt_QMKActionPerformed
 
     private void bt_MaOTPActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_bt_MaOTPActionPerformed
-         String email = txt_TK.getText().trim();
+        String email = txt_TK.getText().trim();
         if (email.isEmpty()) {
             JOptionPane.showMessageDialog(this, "Vui lòng nhập Email!");
             return;
         }
 
-        // << SỬA 1: Kiểm tra xem email đã tồn tại hay chưa
         try (var session = com.mycompany.doanjava.util.HibernateUtil.getSessionFactory().openSession()) {
             User existingUser = session.createQuery("FROM User WHERE email = :email", User.class)
-                                       .setParameter("email", email)
-                                       .uniqueResult();
+                    .setParameter("email", email)
+                    .uniqueResult();
             if (existingUser != null) {
                 JOptionPane.showMessageDialog(this, "Email này đã được đăng ký!");
                 return;
@@ -183,15 +181,13 @@ public class Register extends javax.swing.JFrame {
             return;
         }
 
-        // << SỬA 2: Dùng SecureRandom để tạo OTP an toàn
         SecureRandom random = new SecureRandom();
         String otpCode = String.valueOf(100000 + random.nextInt(900000));
 
-        // Gửi email
         boolean success = EmailUtil.sendOTP(email, otpCode);
         if (success) {
             JOptionPane.showMessageDialog(this, "OTP đã gửi đến email của bạn!");
-            // Lưu OTP vào database
+
             try (var session = com.mycompany.doanjava.util.HibernateUtil.getSessionFactory().openSession()) {
                 var transaction = session.beginTransaction();
                 var otp = new com.mycompany.doanjava.model.OTP();
@@ -211,125 +207,125 @@ public class Register extends javax.swing.JFrame {
     }//GEN-LAST:event_bt_MaOTPActionPerformed
 
     private void bt_DKActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_bt_DKActionPerformed
-      String email = txt_TK.getText().trim();
-    String password = new String(txt_MK.getPassword()).trim();
-    String confirm = new String(txt_MK2.getPassword()).trim();
-    String otpInput = new String(txt_OTP.getPassword()).trim();
-    String role = (String) cb_Role.getSelectedItem(); // Lấy vai trò (ví dụ: "KhachHang" hoặc "NhanVien")
+        String email = txt_TK.getText().trim();
+        String password = new String(txt_MK.getPassword()).trim();
+        String confirm = new String(txt_MK2.getPassword()).trim();
+        String otpInput = new String(txt_OTP.getPassword()).trim();
+        String role = (String) cb_Role.getSelectedItem();
 
-    // --- Validation (Giữ nguyên) ---
-    if (email.isEmpty() || password.isEmpty() || confirm.isEmpty() || otpInput.isEmpty()) {
-        JOptionPane.showMessageDialog(this, "Vui lòng điền đầy đủ thông tin!");
-        return;
-    }
-    if (!password.equals(confirm)) {
-        JOptionPane.showMessageDialog(this, "Mật khẩu nhập lại không đúng!");
-        return;
-    }
-
-    org.hibernate.Session session = null;
-    org.hibernate.Transaction transaction = null;
-    try {
-        session = com.mycompany.doanjava.util.HibernateUtil.getSessionFactory().openSession();
-
-        // --- Kiểm tra OTP (Giữ nguyên) ---
-        var otp = session.createQuery("FROM OTP o WHERE o.email = :email AND o.otpCode = :code AND o.used = false AND o.expiredAt > CURRENT_TIMESTAMP", com.mycompany.doanjava.model.OTP.class)
-                         .setParameter("email", email)
-                         .setParameter("code", otpInput)
-                         .uniqueResult();
-
-        if (otp == null) {
-            JOptionPane.showMessageDialog(this, "OTP không hợp lệ hoặc đã hết hạn!");
+        if (email.isEmpty() || password.isEmpty() || confirm.isEmpty() || otpInput.isEmpty()) {
+            JOptionPane.showMessageDialog(this, "Vui lòng điền đầy đủ thông tin!");
+            return;
+        }
+        if (!password.equals(confirm)) {
+            JOptionPane.showMessageDialog(this, "Mật khẩu nhập lại không đúng!");
             return;
         }
 
-        transaction = session.beginTransaction();
+        org.hibernate.Session session = null;
+        org.hibernate.Transaction transaction = null;
+        try {
+            session = com.mycompany.doanjava.util.HibernateUtil.getSessionFactory().openSession();
 
-        // --- Tạo User (Giữ nguyên) ---
-        String hashedPassword = BCrypt.hashpw(password, BCrypt.gensalt(12));
-        var user = new com.mycompany.doanjava.model.User();
-        user.setEmail(email);
-        user.setPassword(hashedPassword);
-        user.setFullName(email.split("@")[0]); 
-        user.setRole(role); // Gán vai trò từ ComboBox
-        user.setVerified(true);
-        user.setActive(true);   
-        user.setCreatedAt(new java.sql.Timestamp(new java.util.Date().getTime()));
-        session.persist(user); // Lưu User vào DB
+            var otp = session.createQuery("FROM OTP o WHERE o.email = :email AND o.otpCode = :code AND o.used = false AND o.expiredAt > CURRENT_TIMESTAMP", com.mycompany.doanjava.model.OTP.class)
+                    .setParameter("email", email)
+                    .setParameter("code", otpInput)
+                    .uniqueResult();
 
-        // << SỬA LẠI LOGIC: Kiểm tra vai trò để tạo Customer hoặc Staff >>
-        if ("KhachHang".equals(role)) {
-            // Nếu là Khách Hàng, tạo bản ghi Customer
-            var customer = new Customer();
-            customer.setUser(user); // Liên kết với User vừa tạo
-            // Các trường khác (Phone, Address...) để null
-            session.persist(customer);
-            
-        } else if ("NhanVien".equals(role)) {
-            // Nếu là Nhân Viên, tạo bản ghi Staff
-            var staff = new Staff();
-            staff.setUser(user); // Liên kết với User vừa tạo
-            // Các trường khác (Phone, Address...) để null
-            session.persist(staff);
+            if (otp == null) {
+                JOptionPane.showMessageDialog(this, "OTP không hợp lệ hoặc đã hết hạn!");
+                return;
+            }
+
+            transaction = session.beginTransaction();
+
+            String hashedPassword = BCrypt.hashpw(password, BCrypt.gensalt(12));
+            var user = new com.mycompany.doanjava.model.User();
+            user.setEmail(email);
+            user.setPassword(hashedPassword);
+            user.setFullName(email.split("@")[0]);
+            user.setRole(role);
+            user.setVerified(true);
+            user.setActive(true);
+            user.setCreatedAt(new java.sql.Timestamp(new java.util.Date().getTime()));
+            session.persist(user);
+
+            if ("KhachHang".equals(role)) {
+
+                var customer = new Customer();
+                customer.setUser(user);
+
+                session.persist(customer);
+
+            } else if ("NhanVien".equals(role)) {
+
+                var staff = new Staff();
+                staff.setUser(user);
+
+                session.persist(staff);
+            }
+
+            otp.setUsed(true);
+            session.merge(otp);
+            transaction.commit();
+
+            JOptionPane.showMessageDialog(this, "Đăng ký thành công! Bạn có thể đăng nhập ngay.");
+
+        } catch (Exception ex) {
+            if (transaction != null) {
+                transaction.rollback();
+            }
+            ex.printStackTrace();
+
+            String errorMessage = "Lỗi đăng ký: ";
+            if (ex.getCause() != null) {
+                String causeMsg = ex.getCause().getMessage();
+                if (causeMsg.contains("Duplicate entry") || causeMsg.contains("UNIQUE constraint failed")) {
+                    errorMessage += "Email đã tồn tại.";
+
+                } else if (causeMsg.contains("conflicted with the CHECK constraint")) {
+                    errorMessage += "Vai trò được chọn không hợp lệ theo quy tắc của CSDL.";
+                } else {
+                    errorMessage += ex.getMessage();
+                }
+            } else {
+                errorMessage += ex.getMessage();
+            }
+            JOptionPane.showMessageDialog(this, errorMessage);
+        } finally {
+            if (session != null) {
+                session.close();
+            }
         }
-
-        otp.setUsed(true);
-        session.merge(otp);
-        transaction.commit(); 
-        
-        JOptionPane.showMessageDialog(this, "Đăng ký thành công! Bạn có thể đăng nhập ngay.");
-
-    } catch (Exception ex) {
-        if (transaction != null) transaction.rollback();
-        ex.printStackTrace();
-        
-        String errorMessage = "Lỗi đăng ký: ";
-        if (ex.getCause() != null) {
-             String causeMsg = ex.getCause().getMessage();
-             if (causeMsg.contains("Duplicate entry") || causeMsg.contains("UNIQUE constraint failed")) {
-                 errorMessage += "Email đã tồn tại.";
-             // << THÊM: Bắt lỗi CHECK Constraint (từ hình ảnh lỗi của bạn) >>
-             } else if (causeMsg.contains("conflicted with the CHECK constraint")) {
-                 errorMessage += "Vai trò được chọn không hợp lệ theo quy tắc của CSDL.";
-             } else {
-                 errorMessage += ex.getMessage();
-             }
-        } else {
-             errorMessage += ex.getMessage();
-        }
-        JOptionPane.showMessageDialog(this, errorMessage);
-    } finally {
-        if (session != null) session.close();
-    }
     }//GEN-LAST:event_bt_DKActionPerformed
 
     private void formWindowOpened(java.awt.event.WindowEvent evt) {//GEN-FIRST:event_formWindowOpened
         jPictureBox1.setSizeMode(com.mycompany.doanjava.custom.JPictureBox.SizeMode.STRETCH);
-         URL url = getClass().getResource("/Picture/DK.jpg");
-    System.out.println("URL ảnh: " + url);
-    if (url != null) {
-        jPictureBox1.setImage(new javax.swing.ImageIcon(url).getImage());
-    } else {
-        System.out.println(" Không tìm thấy ảnh!");
-    }
+        URL url = getClass().getResource("/Picture/DK.jpg");
+        System.out.println("URL ảnh: " + url);
+        if (url != null) {
+            jPictureBox1.setImage(new javax.swing.ImageIcon(url).getImage());
+        } else {
+            System.out.println(" Không tìm thấy ảnh!");
+        }
     }//GEN-LAST:event_formWindowOpened
 
     /**
      * @param args the command line arguments
      */
     public static void main(String args[]) {
-       try {
-        com.formdev.flatlaf.FlatLightLaf.setup();
-        // com.formdev.flatlaf.FlatDarkLaf.setup();
-        javax.swing.UIManager.setLookAndFeel(new com.formdev.flatlaf.FlatLightLaf());
-    } catch (Exception ex) {
-        System.err.println("Không thể khởi động FlatLaf!");
-    }
-    java.awt.EventQueue.invokeLater(new Runnable() {
-        public void run() {
-            new Register().setVisible(true);
+        try {
+            com.formdev.flatlaf.FlatLightLaf.setup();
+
+            javax.swing.UIManager.setLookAndFeel(new com.formdev.flatlaf.FlatLightLaf());
+        } catch (Exception ex) {
+            System.err.println("Không thể khởi động FlatLaf!");
         }
-    });
+        java.awt.EventQueue.invokeLater(new Runnable() {
+            public void run() {
+                new Register().setVisible(true);
+            }
+        });
     }
 
     // Variables declaration - do not modify//GEN-BEGIN:variables

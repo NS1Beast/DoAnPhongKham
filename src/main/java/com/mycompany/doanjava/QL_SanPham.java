@@ -1,6 +1,6 @@
 /*
- * Click nbfs://nbhost/SystemFileSystem/Templates/Licenses/license-default.txt to change this license
- * Click nbfs://nbhost/SystemFileSystem/Templates/GUIForms/JFrame.java to edit this template
+ * Click nbfs:
+ * Click nbfs:
  */
 package com.mycompany.doanjava;
 
@@ -31,58 +31,54 @@ import org.hibernate.query.Query;
  */
 public class QL_SanPham extends javax.swing.JFrame {
 
-    // Model cho 3 bảng
     private DefaultTableModel medicineTableModel;
     private DefaultTableModel voucherTableModel;
-    private DefaultTableModel giftTableModel; 
-    
+    private DefaultTableModel giftTableModel;
+
     private final SimpleDateFormat DATE_FORMAT = new SimpleDateFormat("yyyy-MM-dd");
     private final NumberFormat CURRENCY_PARSER = NumberFormat.getNumberInstance(new Locale("vi", "VN"));
-    private FormNVvaQL parentForm; // << THÊM FORM CHA
+    private FormNVvaQL parentForm;
 
     public QL_SanPham(FormNVvaQL parent) {
-        this.parentForm = parent; // Lưu form cha
-        
+        this.parentForm = parent;
+
         try {
             com.formdev.flatlaf.FlatLightLaf.setup();
             javax.swing.UIManager.setLookAndFeel(new com.formdev.flatlaf.FlatLightLaf());
         } catch (Exception ex) {
             System.err.println("Không thể khởi động FlatLaf!");
         }
-        
+
         initComponents();
         this.setLocationRelativeTo(null);
         setDefaultCloseOperation(WindowConstants.DISPOSE_ON_CLOSE);
-        
-        // Gán tableModel
+
         this.medicineTableModel = (DefaultTableModel) jTable1.getModel();
         this.voucherTableModel = (DefaultTableModel) jTable2.getModel();
-        this.giftTableModel = (DefaultTableModel) jTable3.getModel(); 
+        this.giftTableModel = (DefaultTableModel) jTable3.getModel();
 
-        // Cài đặt bảng
         jTable1.setSelectionMode(ListSelectionModel.SINGLE_SELECTION);
         jTable2.setSelectionMode(ListSelectionModel.SINGLE_SELECTION);
         jTable3.setSelectionMode(ListSelectionModel.SINGLE_SELECTION);
-        
-        // Thêm sự kiện click cho 3 JTable
-        addMedicineTableClickListener(); // Sửa tên
+
+        addMedicineTableClickListener();
         addVoucherTableClickListener();
-        addGiftTableClickListener(); // << THÊM
-        
-        // Tải dữ liệu
+        addGiftTableClickListener();
+
         loadMedicineData();
         loadVoucherData();
-        loadGiftData(); // << THÊM
+        loadGiftData();
     }
-    
+
     /**
      * Constructor rỗng (Dùng cho NetBeans Design)
      */
     public QL_SanPham() {
-         try {
+        try {
             com.formdev.flatlaf.FlatLightLaf.setup();
             javax.swing.UIManager.setLookAndFeel(new com.formdev.flatlaf.FlatLightLaf());
-        } catch (Exception ex) { /*...*/ }
+        } catch (Exception ex) {
+            /*...*/ }
         initComponents();
         this.setLocationRelativeTo(null);
         setDefaultCloseOperation(WindowConstants.DISPOSE_ON_CLOSE);
@@ -97,13 +93,12 @@ public class QL_SanPham extends javax.swing.JFrame {
         loadGiftData();
     }
 
-    // --- (Hàm loadMedicineData) ---
     private void loadMedicineData() {
         Session session = null;
         try {
             session = HibernateUtil.getSessionFactory().openSession();
             List<Medicine> medicineList = session.createQuery("FROM Medicine", Medicine.class).list();
-            medicineTableModel.setRowCount(0); 
+            medicineTableModel.setRowCount(0);
             for (Medicine med : medicineList) {
                 String hsd = (med.getExpiryDate() != null) ? DATE_FORMAT.format(med.getExpiryDate()) : "N/A";
                 Object[] row = {
@@ -112,47 +107,47 @@ public class QL_SanPham extends javax.swing.JFrame {
                 };
                 medicineTableModel.addRow(row);
             }
-        } catch (Exception e) { e.printStackTrace(); } 
-        finally { if (session != null) session.close(); }
-    }
-
-    // << SỬA LỖI LOGIC: Đổi tên và sửa trường >>
-private void clearMedicineForm() {
-    txt_TenThuoc.setText("");
-    txt_LoaiThuoc.setText("");
-    txt_SoLuong1.setText(""); // Sửa: Dùng txt_SoLuong1
-    txt_Gia1.setText(""); // Sửa: Dùng txt_Gia1
-    txt_HinhAnh1.setText(""); // Sửa: Dùng txt_HinhAnh1
-    jDateChooser1.setDate(null);
-    jTable1.clearSelection();
-}
-    
-    // << SỬA LỖI LOGIC: Sửa tên hàm và tên biến >>
-    private void addMedicineTableClickListener() { 
-       jTable1.getSelectionModel().addListSelectionListener(e -> {
-        if (!e.getValueIsAdjusting() && jTable1.getSelectedRow() != -1) {
-            int row = jTable1.getSelectedRow();
-            
-            txt_TenThuoc.setText(getTableModelValue(medicineTableModel, row, 1));
-            txt_LoaiThuoc.setText(getTableModelValue(medicineTableModel, row, 2));
-            txt_SoLuong1.setText(getTableModelValue(medicineTableModel, row, 3)); // Sửa: Dùng txt_SoLuong1
-            
-            try {
-                Date hsd = DATE_FORMAT.parse(getTableModelValue(medicineTableModel, row, 4));
-                jDateChooser1.setDate(hsd);
-            } catch (ParseException | NullPointerException ex) {
-                jDateChooser1.setDate(null);
+        } catch (Exception e) {
+            e.printStackTrace();
+        } finally {
+            if (session != null) {
+                session.close();
             }
-            
-            txt_Gia1.setText(getTableModelValue(medicineTableModel, row, 5)); // Sửa: Dùng txt_Gia1
-            txt_HinhAnh1.setText(getTableModelValue(medicineTableModel, row, 6)); // Sửa: Dùng txt_HinhAnh1
         }
-    });
     }
 
-    // =================================================================
-    // LOGIC CHO VOUCHER (Giữ nguyên)
-    // =================================================================
+    private void clearMedicineForm() {
+        txt_TenThuoc.setText("");
+        txt_LoaiThuoc.setText("");
+        txt_SoLuong1.setText("");
+        txt_Gia1.setText("");
+        txt_HinhAnh1.setText("");
+        jDateChooser1.setDate(null);
+        jTable1.clearSelection();
+    }
+
+    private void addMedicineTableClickListener() {
+        jTable1.getSelectionModel().addListSelectionListener(e -> {
+            if (!e.getValueIsAdjusting() && jTable1.getSelectedRow() != -1) {
+                int row = jTable1.getSelectedRow();
+
+                txt_TenThuoc.setText(getTableModelValue(medicineTableModel, row, 1));
+                txt_LoaiThuoc.setText(getTableModelValue(medicineTableModel, row, 2));
+                txt_SoLuong1.setText(getTableModelValue(medicineTableModel, row, 3));
+
+                try {
+                    Date hsd = DATE_FORMAT.parse(getTableModelValue(medicineTableModel, row, 4));
+                    jDateChooser1.setDate(hsd);
+                } catch (ParseException | NullPointerException ex) {
+                    jDateChooser1.setDate(null);
+                }
+
+                txt_Gia1.setText(getTableModelValue(medicineTableModel, row, 5));
+                txt_HinhAnh1.setText(getTableModelValue(medicineTableModel, row, 6));
+            }
+        });
+    }
+
     private void loadVoucherData() {
         Session session = null;
         try {
@@ -167,8 +162,13 @@ private void clearMedicineForm() {
                 };
                 voucherTableModel.addRow(row);
             }
-        } catch (Exception e) { e.printStackTrace(); } 
-        finally { if (session != null) session.close(); }
+        } catch (Exception e) {
+            e.printStackTrace();
+        } finally {
+            if (session != null) {
+                session.close();
+            }
+        }
     }
 
     private void addVoucherTableClickListener() {
@@ -196,22 +196,18 @@ private void clearMedicineForm() {
         jDateChooser2.setDate(null);
         jTable2.clearSelection();
     }
-    
-    // =================================================================
-    // LOGIC MỚI CHO GIFT (QUÀ)
-    // =================================================================
-    
+
     private void loadGiftData() {
         Session session = null;
         try {
             session = HibernateUtil.getSessionFactory().openSession();
             Query<Gift> query = session.createQuery("FROM Gift", Gift.class);
             List<Gift> giftList = query.list();
-            
+
             giftTableModel.setRowCount(0);
-            
+
             for (Gift g : giftList) {
-                Object[] row = new Object[] {
+                Object[] row = new Object[]{
                     g.getGiftID(),
                     g.getTenQua(),
                     g.getDiem(),
@@ -223,38 +219,39 @@ private void clearMedicineForm() {
             e.printStackTrace();
             JOptionPane.showMessageDialog(this, "Lỗi khi tải danh sách quà: " + e.getMessage());
         } finally {
-            if (session != null) session.close();
+            if (session != null) {
+                session.close();
+            }
         }
     }
-    
+
     private void addGiftTableClickListener() {
         jTable3.getSelectionModel().addListSelectionListener(new ListSelectionListener() {
             @Override
             public void valueChanged(ListSelectionEvent e) {
                 if (!e.getValueIsAdjusting() && jTable3.getSelectedRow() != -1) {
                     int selectedRow = jTable3.getSelectedRow();
-                    
-                    // Điền vào các ô Quà (txt_TenQua, txt_Diem, txt_HinhAnh)
+
                     txt_TenQua.setText(getTableModelValue(giftTableModel, selectedRow, 1));
                     txt_Diem.setText(getTableModelValue(giftTableModel, selectedRow, 2));
-                    txt_HinhAnh.setText(getTableModelValue(giftTableModel, selectedRow, 3)); // Sửa: Dùng txt_HinhAnh
+                    txt_HinhAnh.setText(getTableModelValue(giftTableModel, selectedRow, 3));
                 }
             }
         });
     }
-    
+
     private void clearGiftForm() {
         txt_TenQua.setText("");
         txt_Diem.setText("");
-        txt_HinhAnh.setText(""); // Sửa: Dùng txt_HinhAnh
+        txt_HinhAnh.setText("");
         jTable3.clearSelection();
     }
-    
-    // Hàm tiện ích lấy giá trị từ model (tránh lỗi NullPointer)
+
     private String getTableModelValue(DefaultTableModel model, int row, int col) {
         Object value = model.getValueAt(row, col);
         return (value != null) ? value.toString() : "";
     }
+
     @SuppressWarnings("unchecked")
     // <editor-fold defaultstate="collapsed" desc="Generated Code">//GEN-BEGIN:initComponents
     private void initComponents() {
@@ -515,76 +512,76 @@ private void clearMedicineForm() {
 
     private void bt_ThemSuaActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_bt_ThemSuaActionPerformed
         String tenThuoc = txt_TenThuoc.getText().trim();
-    if (tenThuoc.isEmpty()) {
-        JOptionPane.showMessageDialog(this, "Tên thuốc không được để trống.", "Lỗi", JOptionPane.ERROR_MESSAGE);
-        return;
-    }
+        if (tenThuoc.isEmpty()) {
+            JOptionPane.showMessageDialog(this, "Tên thuốc không được để trống.", "Lỗi", JOptionPane.ERROR_MESSAGE);
+            return;
+        }
 
-    Session session = null;
-    Transaction tx = null;
-    try {
-        session = HibernateUtil.getSessionFactory().openSession();
-        tx = session.beginTransaction();
-        
-        // 1. Kiểm tra thuốc tồn tại (dựa trên Tên Thuốc)
-        Query<Medicine> query = session.createQuery("FROM Medicine WHERE medicineName = :name", Medicine.class);
-        query.setParameter("name", tenThuoc);
-        Medicine existingMedicine = query.uniqueResult();
-        
-        Medicine med;
-        String message;
-        
-        if (existingMedicine != null) {
-            // --- CẬP NHẬT (SỬA) ---
-            med = existingMedicine;
-            message = "Cập nhật thuốc thành công!";
-        } else {
-            // --- THÊM MỚI ---
-            med = new Medicine();
-            med.setMedicineName(tenThuoc);
-            message = "Thêm thuốc mới thành công!";
-        }
-        
-        // 2. Gán (hoặc cập nhật) các giá trị từ JTextField (ĐÃ SỬA LỖI)
-        med.setUnit(txt_LoaiThuoc.getText().trim());
-        med.setHinhAnh(txt_HinhAnh1.getText().trim()); // << SỬA: Lấy từ txt_HinhAnh1
-        
-        // 3. Xử lý số và ngày (ĐÃ SỬA LỖI)
+        Session session = null;
+        Transaction tx = null;
         try {
-            med.setStock(Integer.parseInt(txt_SoLuong1.getText().trim())); // << SỬA: Lấy từ txt_SoLuong1
-        } catch (NumberFormatException e) {
-            med.setStock(0); 
-        }
-        
-        try {
-            Number priceNumber = CURRENCY_PARSER.parse(txt_Gia1.getText().trim()); // << SỬA: Lấy từ txt_Gia1
-            med.setPrice(BigDecimal.valueOf(priceNumber.doubleValue()));
-        } catch (ParseException | NumberFormatException e) {
-            med.setPrice(BigDecimal.ZERO);
-        }
-        
-        med.setExpiryDate(jDateChooser1.getDate());
-        
-        // 4. Lưu
-        if (existingMedicine != null) {
-            session.merge(med);
-        } else {
-            session.persist(med);
-        }
-        
-        tx.commit();
-        JOptionPane.showMessageDialog(this, message);
-        
-        loadMedicineData();
-        clearMedicineForm(); // Sửa: gọi hàm clear medicine
+            session = HibernateUtil.getSessionFactory().openSession();
+            tx = session.beginTransaction();
 
-    } catch (Exception e) {
-        if (tx != null) tx.rollback();
-        e.printStackTrace();
-        JOptionPane.showMessageDialog(this, "Lỗi khi lưu thuốc: " + e.getMessage(), "Lỗi Hệ Thống", JOptionPane.ERROR_MESSAGE);
-    } finally {
-        if (session != null) session.close();
-    }
+            Query<Medicine> query = session.createQuery("FROM Medicine WHERE medicineName = :name", Medicine.class);
+            query.setParameter("name", tenThuoc);
+            Medicine existingMedicine = query.uniqueResult();
+
+            Medicine med;
+            String message;
+
+            if (existingMedicine != null) {
+
+                med = existingMedicine;
+                message = "Cập nhật thuốc thành công!";
+            } else {
+
+                med = new Medicine();
+                med.setMedicineName(tenThuoc);
+                message = "Thêm thuốc mới thành công!";
+            }
+
+            med.setUnit(txt_LoaiThuoc.getText().trim());
+            med.setHinhAnh(txt_HinhAnh1.getText().trim());
+
+            try {
+                med.setStock(Integer.parseInt(txt_SoLuong1.getText().trim()));
+            } catch (NumberFormatException e) {
+                med.setStock(0);
+            }
+
+            try {
+                Number priceNumber = CURRENCY_PARSER.parse(txt_Gia1.getText().trim());
+                med.setPrice(BigDecimal.valueOf(priceNumber.doubleValue()));
+            } catch (ParseException | NumberFormatException e) {
+                med.setPrice(BigDecimal.ZERO);
+            }
+
+            med.setExpiryDate(jDateChooser1.getDate());
+
+            if (existingMedicine != null) {
+                session.merge(med);
+            } else {
+                session.persist(med);
+            }
+
+            tx.commit();
+            JOptionPane.showMessageDialog(this, message);
+
+            loadMedicineData();
+            clearMedicineForm();
+
+        } catch (Exception e) {
+            if (tx != null) {
+                tx.rollback();
+            }
+            e.printStackTrace();
+            JOptionPane.showMessageDialog(this, "Lỗi khi lưu thuốc: " + e.getMessage(), "Lỗi Hệ Thống", JOptionPane.ERROR_MESSAGE);
+        } finally {
+            if (session != null) {
+                session.close();
+            }
+        }
     }//GEN-LAST:event_bt_ThemSuaActionPerformed
 
     private void bt_XoaThuocActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_bt_XoaThuocActionPerformed
@@ -593,17 +590,15 @@ private void clearMedicineForm() {
             JOptionPane.showMessageDialog(this, "Vui lòng chọn một loại thuốc để xóa.", "Chưa chọn", JOptionPane.WARNING_MESSAGE);
             return;
         }
-        
-        // Xác nhận xóa
+
         int confirm = JOptionPane.showConfirmDialog(this,
                 "Bạn có chắc chắn muốn xóa thuốc này không?\nHành động này không thể hoàn tác.",
                 "Xác Nhận Xóa", JOptionPane.YES_NO_OPTION, JOptionPane.WARNING_MESSAGE);
-        
+
         if (confirm != JOptionPane.YES_OPTION) {
             return;
         }
 
-        // Lấy ID từ bảng
         Integer medicineID = (Integer) medicineTableModel.getValueAt(selectedRow, 0);
 
         Session session = null;
@@ -611,30 +606,34 @@ private void clearMedicineForm() {
         try {
             session = HibernateUtil.getSessionFactory().openSession();
             tx = session.beginTransaction();
-            
+
             Medicine medToDelete = session.get(Medicine.class, medicineID);
-            
+
             if (medToDelete != null) {
-                session.delete(medToDelete); // Xóa
+                session.delete(medToDelete);
                 tx.commit();
-                
+
                 JOptionPane.showMessageDialog(this, "Xóa thuốc thành công!");
-                loadMedicineData(); // Tải lại bảng
+                loadMedicineData();
             } else {
                 JOptionPane.showMessageDialog(this, "Không tìm thấy thuốc để xóa.", "Lỗi", JOptionPane.ERROR_MESSAGE);
             }
-            
+
         } catch (Exception e) {
-            if (tx != null) tx.rollback();
+            if (tx != null) {
+                tx.rollback();
+            }
             e.printStackTrace();
-            // Lỗi này thường xảy ra nếu thuốc đang được dùng trong PrescriptionDetail
+
             if (e.getMessage().contains("constraint violation")) {
-                 JOptionPane.showMessageDialog(this, "Không thể xóa thuốc này!\nThuốc đã được sử dụng trong một đơn thuốc.", "Lỗi Ràng Buộc", JOptionPane.ERROR_MESSAGE);
+                JOptionPane.showMessageDialog(this, "Không thể xóa thuốc này!\nThuốc đã được sử dụng trong một đơn thuốc.", "Lỗi Ràng Buộc", JOptionPane.ERROR_MESSAGE);
             } else {
-                 JOptionPane.showMessageDialog(this, "Lỗi khi xóa thuốc: " + e.getMessage(), "Lỗi Hệ Thống", JOptionPane.ERROR_MESSAGE);
+                JOptionPane.showMessageDialog(this, "Lỗi khi xóa thuốc: " + e.getMessage(), "Lỗi Hệ Thống", JOptionPane.ERROR_MESSAGE);
             }
         } finally {
-            if (session != null) session.close();
+            if (session != null) {
+                session.close();
+            }
         }
     }//GEN-LAST:event_bt_XoaThuocActionPerformed
 
@@ -650,61 +649,61 @@ private void clearMedicineForm() {
         try {
             session = HibernateUtil.getSessionFactory().openSession();
             tx = session.beginTransaction();
-            
-            // 1. Kiểm tra voucher tồn tại (dựa trên Mã Voucher)
+
             Voucher existingVoucher = session.createQuery("FROM Voucher WHERE maVoucher = :code", Voucher.class)
-                                              .setParameter("code", maVoucher)
-                                              .uniqueResult();
-            
+                    .setParameter("code", maVoucher)
+                    .uniqueResult();
+
             Voucher v;
             String message;
-            
+
             if (existingVoucher != null) {
-                // --- CẬP NHẬT (SỬA) ---
+
                 v = existingVoucher;
                 message = "Cập nhật voucher thành công!";
             } else {
-                // --- THÊM MỚI ---
+
                 v = new Voucher();
                 v.setMaVoucher(maVoucher);
                 message = "Thêm voucher mới thành công!";
             }
-            
-            // 2. Gán (hoặc cập nhật) các giá trị
+
             try {
                 v.setMucGiam(Integer.parseInt(txt_MucGiam.getText().trim()));
             } catch (NumberFormatException e) {
-                v.setMucGiam(0); // Mặc định 0%
+                v.setMucGiam(0);
             }
-            
+
             try {
                 v.setLuotSuDung(Integer.parseInt(txt_LuotSuDung.getText().trim()));
             } catch (NumberFormatException e) {
-                v.setLuotSuDung(0); // Mặc định 0 lượt
+                v.setLuotSuDung(0);
             }
-            
+
             v.setNgayHetHan(jDateChooser2.getDate());
-            
-            // 4. Lưu
+
             if (existingVoucher != null) {
                 session.merge(v);
             } else {
                 session.persist(v);
             }
-            
+
             tx.commit();
             JOptionPane.showMessageDialog(this, message);
-            
-            // Tải lại bảng và xóa trắng các ô
+
             loadVoucherData();
             clearVoucherForm();
 
         } catch (Exception e) {
-            if (tx != null) tx.rollback();
+            if (tx != null) {
+                tx.rollback();
+            }
             e.printStackTrace();
             JOptionPane.showMessageDialog(this, "Lỗi khi lưu voucher: " + e.getMessage(), "Lỗi Hệ Thống", JOptionPane.ERROR_MESSAGE);
         } finally {
-            if (session != null) session.close();
+            if (session != null) {
+                session.close();
+            }
         }
     }//GEN-LAST:event_bt_ThemSuaVoucherActionPerformed
 
@@ -714,11 +713,11 @@ private void clearMedicineForm() {
             JOptionPane.showMessageDialog(this, "Vui lòng chọn một voucher để xóa.", "Chưa chọn", JOptionPane.WARNING_MESSAGE);
             return;
         }
-        
+
         int confirm = JOptionPane.showConfirmDialog(this,
                 "Bạn có chắc chắn muốn xóa voucher này không?",
                 "Xác Nhận Xóa", JOptionPane.YES_NO_OPTION, JOptionPane.WARNING_MESSAGE);
-        
+
         if (confirm != JOptionPane.YES_OPTION) {
             return;
         }
@@ -730,26 +729,30 @@ private void clearMedicineForm() {
         try {
             session = HibernateUtil.getSessionFactory().openSession();
             tx = session.beginTransaction();
-            
+
             Voucher vToDelete = session.get(Voucher.class, voucherID);
-            
+
             if (vToDelete != null) {
-                session.delete(vToDelete); // Xóa
+                session.delete(vToDelete);
                 tx.commit();
-                
+
                 JOptionPane.showMessageDialog(this, "Xóa voucher thành công!");
-                loadVoucherData(); // Tải lại bảng voucher
-                clearVoucherForm(); // Xóa trắng các ô voucher
+                loadVoucherData();
+                clearVoucherForm();
             } else {
                 JOptionPane.showMessageDialog(this, "Không tìm thấy voucher để xóa.", "Lỗi", JOptionPane.ERROR_MESSAGE);
             }
-            
+
         } catch (Exception e) {
-            if (tx != null) tx.rollback();
+            if (tx != null) {
+                tx.rollback();
+            }
             e.printStackTrace();
             JOptionPane.showMessageDialog(this, "Lỗi khi xóa voucher: " + e.getMessage(), "Lỗi Hệ Thống", JOptionPane.ERROR_MESSAGE);
         } finally {
-            if (session != null) session.close();
+            if (session != null) {
+                session.close();
+            }
         }
     }//GEN-LAST:event_bt_XoaVoucherActionPerformed
 
@@ -765,54 +768,55 @@ private void clearMedicineForm() {
         try {
             session = HibernateUtil.getSessionFactory().openSession();
             tx = session.beginTransaction();
-            
-            // 1. Kiểm tra quà tồn tại (dựa trên Tên Quà)
+
             Gift existingGift = session.createQuery("FROM Gift WHERE tenQua = :name", Gift.class)
-                                        .setParameter("name", tenQua)
-                                        .uniqueResult();
-            
+                    .setParameter("name", tenQua)
+                    .uniqueResult();
+
             Gift g;
             String message;
-            
+
             if (existingGift != null) {
-                // --- CẬP NHẬT (SỬA) ---
+
                 g = existingGift;
                 message = "Cập nhật quà thành công!";
             } else {
-                // --- THÊM MỚI ---
+
                 g = new Gift();
                 g.setTenQua(tenQua);
                 message = "Thêm quà mới thành công!";
             }
-            
-            // 2. Gán (hoặc cập nhật) các giá trị
+
             g.setHinhAnh(txt_HinhAnh1.getText().trim());
-            
+
             try {
                 g.setDiem(Integer.parseInt(txt_Diem.getText().trim()));
             } catch (NumberFormatException e) {
-                g.setDiem(0); // Mặc định 0 điểm
+                g.setDiem(0);
             }
-            
-            // 3. Lưu
+
             if (existingGift != null) {
                 session.merge(g);
             } else {
                 session.persist(g);
             }
-            
+
             tx.commit();
             JOptionPane.showMessageDialog(this, message);
-            
+
             loadGiftData();
             clearGiftForm();
 
         } catch (Exception e) {
-            if (tx != null) tx.rollback();
+            if (tx != null) {
+                tx.rollback();
+            }
             e.printStackTrace();
             JOptionPane.showMessageDialog(this, "Lỗi khi lưu quà: " + e.getMessage(), "Lỗi Hệ Thống", JOptionPane.ERROR_MESSAGE);
         } finally {
-            if (session != null) session.close();
+            if (session != null) {
+                session.close();
+            }
         }
     }//GEN-LAST:event_bt_ThemSuaQuaActionPerformed
 
@@ -822,11 +826,11 @@ private void clearMedicineForm() {
             JOptionPane.showMessageDialog(this, "Vui lòng chọn một món quà để xóa.", "Chưa chọn", JOptionPane.WARNING_MESSAGE);
             return;
         }
-        
+
         int confirm = JOptionPane.showConfirmDialog(this,
                 "Bạn có chắc chắn muốn xóa món quà này không?",
                 "Xác Nhận Xóa", JOptionPane.YES_NO_OPTION, JOptionPane.WARNING_MESSAGE);
-        
+
         if (confirm != JOptionPane.YES_OPTION) {
             return;
         }
@@ -838,9 +842,9 @@ private void clearMedicineForm() {
         try {
             session = HibernateUtil.getSessionFactory().openSession();
             tx = session.beginTransaction();
-            
+
             Gift gToDelete = session.get(Gift.class, giftID);
-            
+
             if (gToDelete != null) {
                 session.delete(gToDelete);
                 tx.commit();
@@ -850,13 +854,17 @@ private void clearMedicineForm() {
             } else {
                 JOptionPane.showMessageDialog(this, "Không tìm thấy quà để xóa.", "Lỗi", JOptionPane.ERROR_MESSAGE);
             }
-            
+
         } catch (Exception e) {
-            if (tx != null) tx.rollback();
+            if (tx != null) {
+                tx.rollback();
+            }
             e.printStackTrace();
             JOptionPane.showMessageDialog(this, "Lỗi khi xóa quà: " + e.getMessage(), "Lỗi Hệ Thống", JOptionPane.ERROR_MESSAGE);
         } finally {
-            if (session != null) session.close();
+            if (session != null) {
+                session.close();
+            }
         }
     }//GEN-LAST:event_bt_XoaQuaActionPerformed
 

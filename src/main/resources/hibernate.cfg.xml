@@ -16,9 +16,9 @@
 
 
         <property name="hibernate.dialect">org.hibernate.dialect.SQLServerDialect</property>
-        <property name="hibernate.hbm2ddl.auto">validate</property> <!-- validate: chỉ kiểm tra, không thay đổi DB -->
-        <property name="hibernate.show_sql">true</property>          <!-- Hiện SQL trong console -->
-        <property name="hibernate.format_sql">true</property>        <!-- Format SQL dễ đọc -->
+        <property name="hibernate.hbm2ddl.auto">validate</property> 
+        <property name="hibernate.show_sql">true</property>          
+        <property name="hibernate.format_sql">true</property>        
         <property name="hibernate.current_session_context_class">thread</property>
 
         <!-- 🧩 KHAI BÁO ENTITY MAPPING -->
@@ -30,7 +30,6 @@
         <mapping class="com.mycompany.doanjava.model.Medicine"/>
         <mapping class="com.mycompany.doanjava.model.Prescription"/>
         <mapping class="com.mycompany.doanjava.model.PrescriptionDetail"/>
-        <mapping class="com.mycompany.doanjava.model.AI_Analysis"/>
         <mapping class="com.mycompany.doanjava.model.Feedback"/>
         <mapping class="com.mycompany.doanjava.model.Score"/>
         <mapping class="com.mycompany.doanjava.model.Voucher"/>

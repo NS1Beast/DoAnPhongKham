@@ -29,21 +29,19 @@ import org.mindrot.jbcrypt.BCrypt;
  */
 public class StaffProfileSetting extends javax.swing.JFrame {
 
-    // --- Biến toàn cục ---
     private FormNVvaQL parentForm;
     private User currentUser;
     private Staff currentStaff;
     private File selectedAvatarFile = null;
     private final String CHUA_CAP_NHAT = "chưa cập nhật";
-    
+
     /**
      * Constructor chính (Dùng khi chạy)
      */
     public StaffProfileSetting(FormNVvaQL parentForm, User user) {
         this.parentForm = parentForm;
         this.currentUser = user;
-        
-        // Cài đặt Look and Feel (Phải gọi trước initComponents)
+
         try {
             com.formdev.flatlaf.FlatLightLaf.setup();
             javax.swing.UIManager.setLookAndFeel(new com.formdev.flatlaf.FlatLightLaf());
@@ -51,15 +49,15 @@ public class StaffProfileSetting extends javax.swing.JFrame {
             System.err.println("Không thể khởi động FlatLaf!");
         }
 
-        initComponents(); // Khởi tạo giao diện
-        this.setLocationRelativeTo(null); // Căn giữa
-        setDefaultCloseOperation(WindowConstants.DISPOSE_ON_CLOSE); // Chỉ đóng form này
-        
-        loadInitialData(); // Tải dữ liệu
-        disableAllFields(); // Khóa các trường
-        setupActionListeners(); // Gán sự kiện
+        initComponents();
+        this.setLocationRelativeTo(null);
+        setDefaultCloseOperation(WindowConstants.DISPOSE_ON_CLOSE);
+
+        loadInitialData();
+        disableAllFields();
+        setupActionListeners();
     }
-    
+
     /**
      * Constructor rỗng (Dùng cho NetBeans Design)
      */
@@ -67,43 +65,43 @@ public class StaffProfileSetting extends javax.swing.JFrame {
         initComponents();
         this.setLocationRelativeTo(null);
     }
-    
-    // -----------------------------------------------------------------
-    // CÁC HÀM LOGIC (Tải, Hiển thị, Lưu)
-    // -----------------------------------------------------------------
 
     private void disableAllFields() {
-     txt_Ten.setEnabled(false);
-    txt_SDT.setEnabled(false);
-    txt_DiaChi.setEnabled(false);
-    jComboBox1.setEnabled(false);
-    jDateChooser1.setEnabled(false);
-    txt_MK2.setEnabled(false);
-    txt_MK.setEnabled(false);
-    bt_GanFile.setEnabled(true);
-    lb_KeoTha.setEnabled(true); 
-    jPictureBox1.setToolTipText("Click để chọn avatar"); // Sửa Tooltip
-    lb_KeoTha.setToolTipText("Click vào đây để chọn avatar"); // Sửa Tooltip
-    lb_KeoTha.setBorder(javax.swing.BorderFactory.createLineBorder(java.awt.Color.BLUE, 2));
+        txt_Ten.setEnabled(false);
+        txt_SDT.setEnabled(false);
+        txt_DiaChi.setEnabled(false);
+        jComboBox1.setEnabled(false);
+        jDateChooser1.setEnabled(false);
+        txt_MK2.setEnabled(false);
+        txt_MK.setEnabled(false);
+        bt_GanFile.setEnabled(true);
+        lb_KeoTha.setEnabled(true);
+        jPictureBox1.setToolTipText("Click để chọn avatar");
+        lb_KeoTha.setToolTipText("Click vào đây để chọn avatar");
+        lb_KeoTha.setBorder(javax.swing.BorderFactory.createLineBorder(java.awt.Color.BLUE, 2));
     }
 
     private void loadInitialData() {
-        if (currentUser == null) return;
+        if (currentUser == null) {
+            return;
+        }
 
         Session session = null;
         try {
             session = HibernateUtil.getSessionFactory().openSession();
             currentStaff = session.createQuery("FROM Staff s WHERE s.user.userID = :userId", Staff.class)
-                                  .setParameter("userId", currentUser.getUserID())
-                                  .uniqueResult();
+                    .setParameter("userId", currentUser.getUserID())
+                    .uniqueResult();
         } catch (Exception e) {
             JOptionPane.showMessageDialog(this, "Không thể tải thông tin nhân viên.", "Lỗi", JOptionPane.ERROR_MESSAGE);
         } finally {
-            if (session != null) session.close();
+            if (session != null) {
+                session.close();
+            }
         }
 
         txt_Ten.setText(currentUser.getFullName() != null ? currentUser.getFullName() : "");
-        txt_MK2.setText("********"); 
+        txt_MK2.setText("********");
         txt_MK.setText("********");
 
         if (currentStaff != null) {
@@ -111,57 +109,57 @@ public class StaffProfileSetting extends javax.swing.JFrame {
             txt_DiaChi.setText(currentStaff.getAddress() != null && !currentStaff.getAddress().isEmpty() ? currentStaff.getAddress() : CHUA_CAP_NHAT);
             jComboBox1.setSelectedItem(currentStaff.getGender() != null ? currentStaff.getGender() : "Nam");
             jDateChooser1.setDate(currentStaff.getDateOfBirth());
-            loadAvatar(); 
+            loadAvatar();
         } else {
             txt_SDT.setText(CHUA_CAP_NHAT);
             txt_DiaChi.setText(CHUA_CAP_NHAT);
             setDefaultAvatarDisplay();
         }
     }
-    
-    private void loadAvatar() {
-      if (currentStaff != null && currentStaff.getAvatar() != null && !currentStaff.getAvatar().isEmpty()) {
-        String avatarFileName = currentStaff.getAvatar();
-        try {
-            URL avatarUrl = null;
-            // 1. Tìm bên ngoài JAR (Thư mục "AvatarNhanVien")
-            try {
-                File jarDir = new File(getClass().getProtectionDomain().getCodeSource().getLocation().toURI()).getParentFile();
-                // << SỬA ĐƯỜNG DẪN >>
-                File avatarFile = new File(jarDir, "AvatarNhanVien" + File.separator + avatarFileName);
-                if (avatarFile.exists() && avatarFile.isFile()) {
-                    avatarUrl = avatarFile.toURI().toURL();
-                }
-            } catch (Exception e) { /* Bỏ qua */ }
-            
-            // 2. Tìm trong resources (nếu không thấy)
-            if (avatarUrl == null) {
-                // << SỬA ĐƯỜNG DẪN >>
-                avatarUrl = getClass().getResource("/AvatarNhanVien/" + avatarFileName);
-            }
 
-            if (avatarUrl != null) {
-                ImageIcon icon = new ImageIcon(avatarUrl);
-                int w = lb_KeoTha.getWidth() > 0 ? lb_KeoTha.getWidth() : 90;
-                int h = lb_KeoTha.getHeight() > 0 ? lb_KeoTha.getHeight() : 70;
-                Image img = icon.getImage().getScaledInstance(w, h, Image.SCALE_SMOOTH);
-                lb_KeoTha.setIcon(new ImageIcon(img));
-                lb_KeoTha.setText("");
-            } else {
-                setDefaultAvatarDisplay(); // Không tìm thấy file
-                System.err.println("Không tìm thấy avatar nhân viên: " + avatarFileName);
+    private void loadAvatar() {
+        if (currentStaff != null && currentStaff.getAvatar() != null && !currentStaff.getAvatar().isEmpty()) {
+            String avatarFileName = currentStaff.getAvatar();
+            try {
+                URL avatarUrl = null;
+
+                try {
+                    File jarDir = new File(getClass().getProtectionDomain().getCodeSource().getLocation().toURI()).getParentFile();
+
+                    File avatarFile = new File(jarDir, "AvatarNhanVien" + File.separator + avatarFileName);
+                    if (avatarFile.exists() && avatarFile.isFile()) {
+                        avatarUrl = avatarFile.toURI().toURL();
+                    }
+                } catch (Exception e) {
+                    /* Bỏ qua */ }
+
+                if (avatarUrl == null) {
+
+                    avatarUrl = getClass().getResource("/AvatarNhanVien/" + avatarFileName);
+                }
+
+                if (avatarUrl != null) {
+                    ImageIcon icon = new ImageIcon(avatarUrl);
+                    int w = lb_KeoTha.getWidth() > 0 ? lb_KeoTha.getWidth() : 90;
+                    int h = lb_KeoTha.getHeight() > 0 ? lb_KeoTha.getHeight() : 70;
+                    Image img = icon.getImage().getScaledInstance(w, h, Image.SCALE_SMOOTH);
+                    lb_KeoTha.setIcon(new ImageIcon(img));
+                    lb_KeoTha.setText("");
+                } else {
+                    setDefaultAvatarDisplay();
+                    System.err.println("Không tìm thấy avatar nhân viên: " + avatarFileName);
+                }
+            } catch (Exception e) {
+                setDefaultAvatarDisplay();
+                e.printStackTrace();
             }
-        } catch (Exception e) {
+        } else {
             setDefaultAvatarDisplay();
-            e.printStackTrace();
         }
-    } else {
-        setDefaultAvatarDisplay(); // Không có avatar trong DB
     }
-    }
-    
+
     private void setDefaultAvatarDisplay() {
-         try {
+        try {
             URL defaultUrl = getClass().getResource("/icon/avatarnull.png");
             if (defaultUrl != null) {
                 ImageIcon icon = new ImageIcon(defaultUrl);
@@ -171,13 +169,15 @@ public class StaffProfileSetting extends javax.swing.JFrame {
                 lb_KeoTha.setIcon(new ImageIcon(img));
                 lb_KeoTha.setText("");
             } else {
-                lb_KeoTha.setIcon(null); lb_KeoTha.setText("Lỗi ảnh");
+                lb_KeoTha.setIcon(null);
+                lb_KeoTha.setText("Lỗi ảnh");
             }
         } catch (Exception e) {
-            lb_KeoTha.setIcon(null); lb_KeoTha.setText("Lỗi ảnh");
+            lb_KeoTha.setIcon(null);
+            lb_KeoTha.setText("Lỗi ảnh");
         }
     }
-    
+
     private void showImagePreview(File file) {
         try {
             ImageIcon icon = new ImageIcon(file.getAbsolutePath());
@@ -190,7 +190,7 @@ public class StaffProfileSetting extends javax.swing.JFrame {
             lb_KeoTha.setText("Không thể hiển thị");
         }
     }
-    
+
     private void openFileChooser() {
         JFileChooser chooser = new JFileChooser();
         FileNameExtensionFilter filter = new FileNameExtensionFilter("Hình ảnh (jpg, png, jpeg)", "jpg", "png", "jpeg");
@@ -200,20 +200,21 @@ public class StaffProfileSetting extends javax.swing.JFrame {
             showImagePreview(selectedAvatarFile);
         }
     }
+
     private void toggleEnable(javax.swing.JComponent component) {
         component.setEnabled(!component.isEnabled());
         if (component.isEnabled()) {
             component.requestFocusInWindow();
         }
     }
-    
+
     private void setupActionListeners() {
         bt_Ten.addActionListener(e -> toggleEnable(txt_Ten));
         bt_SDT.addActionListener(e -> toggleEnable(txt_SDT));
         bt_DiaChi.addActionListener(e -> toggleEnable(txt_DiaChi));
         bt_GioiTinh.addActionListener(e -> toggleEnable(jComboBox1));
         bt_NgaySinh.addActionListener(e -> toggleEnable(jDateChooser1));
-        
+
         bt_MK.addActionListener(e -> {
             boolean isEnabled = !txt_MK2.isEnabled();
             txt_MK2.setEnabled(isEnabled);
@@ -226,7 +227,7 @@ public class StaffProfileSetting extends javax.swing.JFrame {
         });
 
         bt_GanFile.addActionListener(e -> openFileChooser());
-        
+
         lb_KeoTha.addMouseListener(new java.awt.event.MouseAdapter() {
             public void mouseClicked(java.awt.event.MouseEvent evt) {
                 if (bt_GanFile.isEnabled()) {
@@ -235,39 +236,40 @@ public class StaffProfileSetting extends javax.swing.JFrame {
             }
         });
     }
-    
+
     private String saveAvatarFile(File fileToSave) {
-       try {
-        String extension = "";
-        String fileName = fileToSave.getName();
-        int i = fileName.lastIndexOf('.');
-        if (i > 0) extension = fileName.substring(i);
-        String newFileName = currentUser.getUserID() + "_" + System.currentTimeMillis() + extension;
-        
-        Path projectBasePath = Paths.get("").toAbsolutePath();
-        Path resourcesPath = projectBasePath.resolve("src").resolve("main").resolve("resources");
-        
-        // << SỬA ĐƯỜNG DẪN >>
-        Path avatarDirPath = resourcesPath.resolve("AvatarNhanVien"); 
+        try {
+            String extension = "";
+            String fileName = fileToSave.getName();
+            int i = fileName.lastIndexOf('.');
+            if (i > 0) {
+                extension = fileName.substring(i);
+            }
+            String newFileName = currentUser.getUserID() + "_" + System.currentTimeMillis() + extension;
 
-        if (!Files.exists(avatarDirPath)) {
-            Files.createDirectories(avatarDirPath);
+            Path projectBasePath = Paths.get("").toAbsolutePath();
+            Path resourcesPath = projectBasePath.resolve("src").resolve("main").resolve("resources");
+
+            Path avatarDirPath = resourcesPath.resolve("AvatarNhanVien");
+
+            if (!Files.exists(avatarDirPath)) {
+                Files.createDirectories(avatarDirPath);
+            }
+
+            Path destinationPath = avatarDirPath.resolve(newFileName);
+            Files.copy(fileToSave.toPath(), destinationPath, StandardCopyOption.REPLACE_EXISTING);
+
+            return newFileName;
+
+        } catch (Exception e) {
+            e.printStackTrace();
+            JOptionPane.showMessageDialog(this, "Lỗi khi lưu ảnh avatar: " + e.getMessage());
+            return null;
         }
-        
-        Path destinationPath = avatarDirPath.resolve(newFileName);
-        Files.copy(fileToSave.toPath(), destinationPath, StandardCopyOption.REPLACE_EXISTING);
-        
-        return newFileName;
+    }
 
-    } catch (Exception e) {
-        e.printStackTrace();
-        JOptionPane.showMessageDialog(this, "Lỗi khi lưu ảnh avatar: " + e.getMessage());
-        return null;
-    }
-    }
-    
     private void deleteAccount() {
-        // ... (Code hàm deleteAccount của bạn đã đúng)
+
         if (currentUser.getRole().equals("QuanLy")) {
             JOptionPane.showMessageDialog(this, "Không thể vô hiệu hóa tài khoản Quản Lý.", "Hành động bị cấm", JOptionPane.ERROR_MESSAGE);
             return;
@@ -291,15 +293,21 @@ public class StaffProfileSetting extends javax.swing.JFrame {
                 session.merge(userToDisable);
                 tx.commit();
                 JOptionPane.showMessageDialog(this, "Tài khoản đã được vô hiệu hóa.");
-                if (parentForm != null) parentForm.dispose();
+                if (parentForm != null) {
+                    parentForm.dispose();
+                }
                 this.dispose();
                 new LoginChinh().setVisible(true);
             }
         } catch (Exception e) {
-            if (tx != null) tx.rollback();
+            if (tx != null) {
+                tx.rollback();
+            }
             JOptionPane.showMessageDialog(this, "Lỗi khi vô hiệu hóa tài khoản: " + e.getMessage());
         } finally {
-            if (session != null) session.close();
+            if (session != null) {
+                session.close();
+            }
         }
     }
 
@@ -310,7 +318,6 @@ public class StaffProfileSetting extends javax.swing.JFrame {
         boolean anythingToUpdate = false;
         String errors = "";
 
-        // Validate Tên
         String newName = currentUser.getFullName();
         if (txt_Ten.isEnabled()) {
             newName = txt_Ten.getText().trim();
@@ -321,7 +328,6 @@ public class StaffProfileSetting extends javax.swing.JFrame {
             }
         }
 
-        // Validate SĐT
         String newPhone = (currentStaff != null) ? currentStaff.getPhone() : null;
         if (txt_SDT.isEnabled()) {
             newPhone = txt_SDT.getText().trim();
@@ -332,25 +338,22 @@ public class StaffProfileSetting extends javax.swing.JFrame {
             }
         }
 
-        // Validate Địa chỉ
         String newAddress = (currentStaff != null) ? currentStaff.getAddress() : null;
         if (txt_DiaChi.isEnabled()) {
             newAddress = txt_DiaChi.getText().trim();
             if (newAddress.length() < 10) {
-                 errors += "- Địa chỉ không hợp lệ.\n";
+                errors += "- Địa chỉ không hợp lệ.\n";
             } else {
                 anythingToUpdate = true;
             }
         }
-        
-        // Validate Giới tính
+
         String newGender = (currentStaff != null) ? currentStaff.getGender() : null;
         if (jComboBox1.isEnabled()) {
             newGender = (String) jComboBox1.getSelectedItem();
             anythingToUpdate = true;
         }
 
-        // Validate Ngày sinh
         java.util.Date newDob = (currentStaff != null) ? currentStaff.getDateOfBirth() : null;
         if (jDateChooser1.isEnabled()) {
             newDob = jDateChooser1.getDate();
@@ -361,18 +364,17 @@ public class StaffProfileSetting extends javax.swing.JFrame {
             }
         }
 
-        // Validate Mật khẩu
         String newPassword = null;
         if (txt_MK2.isEnabled()) {
-            String pass1 = new String(txt_MK2.getText()).trim(); 
+            String pass1 = new String(txt_MK2.getText()).trim();
             String pass2 = new String(txt_MK.getText()).trim();
-            
+
             if (pass1.isEmpty() || pass2.isEmpty()) {
-                 errors += "- Vui lòng nhập đầy đủ mật khẩu.\n";
+                errors += "- Vui lòng nhập đầy đủ mật khẩu.\n";
             } else if (!pass1.equals(pass2)) {
                 errors += "- Mật khẩu nhập lại không khớp.\n";
             } else if (pass1.length() < 8) {
-                 errors += "- Mật khẩu mới phải có ít nhất 8 ký tự.\n";
+                errors += "- Mật khẩu mới phải có ít nhất 8 ký tự.\n";
             } else if (BCrypt.checkpw(pass1, currentUser.getPassword())) {
                 errors += "- Mật khẩu mới không được trùng với mật khẩu cũ.\n";
             } else {
@@ -380,16 +382,15 @@ public class StaffProfileSetting extends javax.swing.JFrame {
                 anythingToUpdate = true;
             }
         }
-        
-        // Validate Avatar
+
         String newAvatarFileName = null;
         if (selectedAvatarFile != null && bt_GanFile.isEnabled()) {
-             newAvatarFileName = saveAvatarFile(selectedAvatarFile);
-             if (newAvatarFileName != null) {
-                 anythingToUpdate = true;
-             } else {
-                 errors += "- Không thể lưu file avatar mới.\n";
-             }
+            newAvatarFileName = saveAvatarFile(selectedAvatarFile);
+            if (newAvatarFileName != null) {
+                anythingToUpdate = true;
+            } else {
+                errors += "- Không thể lưu file avatar mới.\n";
+            }
         }
 
         if (!errors.isEmpty()) {
@@ -402,7 +403,6 @@ public class StaffProfileSetting extends javax.swing.JFrame {
             return;
         }
 
-        // --- Cập nhật vào DB ---
         Session session = null;
         Transaction tx = null;
         try {
@@ -411,49 +411,66 @@ public class StaffProfileSetting extends javax.swing.JFrame {
 
             User userToUpdate = session.get(User.class, currentUser.getUserID());
             Staff staffToUpdate = (Staff) session.createQuery("FROM Staff s WHERE s.user.userID = :userId")
-                                            .setParameter("userId", currentUser.getUserID())
-                                            .uniqueResult();
-            
+                    .setParameter("userId", currentUser.getUserID())
+                    .uniqueResult();
+
             if (staffToUpdate == null) {
                 staffToUpdate = new Staff();
                 staffToUpdate.setUser(userToUpdate);
             }
 
-            // Cập nhật User
-            if (txt_Ten.isEnabled()) userToUpdate.setFullName(newName);
-            if (newPassword != null) userToUpdate.setPassword(newPassword);
-            session.merge(userToUpdate); 
+            if (txt_Ten.isEnabled()) {
+                userToUpdate.setFullName(newName);
+            }
+            if (newPassword != null) {
+                userToUpdate.setPassword(newPassword);
+            }
+            session.merge(userToUpdate);
 
-            // Cập nhật Staff
-            if (txt_SDT.isEnabled()) staffToUpdate.setPhone(newPhone);
-            if (txt_DiaChi.isEnabled()) staffToUpdate.setAddress(newAddress);
-            if (jComboBox1.isEnabled()) staffToUpdate.setGender(newGender);
-            if (jDateChooser1.isEnabled()) staffToUpdate.setDateOfBirth(newDob);
-            if (newAvatarFileName != null) staffToUpdate.setAvatar(newAvatarFileName);
-            session.merge(staffToUpdate); 
+            if (txt_SDT.isEnabled()) {
+                staffToUpdate.setPhone(newPhone);
+            }
+            if (txt_DiaChi.isEnabled()) {
+                staffToUpdate.setAddress(newAddress);
+            }
+            if (jComboBox1.isEnabled()) {
+                staffToUpdate.setGender(newGender);
+            }
+            if (jDateChooser1.isEnabled()) {
+                staffToUpdate.setDateOfBirth(newDob);
+            }
+            if (newAvatarFileName != null) {
+                staffToUpdate.setAvatar(newAvatarFileName);
+            }
+            session.merge(staffToUpdate);
 
             tx.commit();
             JOptionPane.showMessageDialog(this, "Cập nhật thông tin thành công!");
-            
+
             this.currentUser = userToUpdate;
             this.currentStaff = staffToUpdate;
-            
+
             disableAllFields();
             selectedAvatarFile = null;
-            loadAvatar(); 
+            loadAvatar();
 
             if (parentForm != null) {
-                parentForm.refreshStaffInfoIfNeeded(); // << SỬA LỖI 1
+                parentForm.refreshStaffInfoIfNeeded();
             }
 
         } catch (Exception e) {
-            if (tx != null) tx.rollback();
+            if (tx != null) {
+                tx.rollback();
+            }
             e.printStackTrace();
             JOptionPane.showMessageDialog(this, "Lỗi khi lưu: " + e.getMessage(), "Lỗi Hệ Thống", JOptionPane.ERROR_MESSAGE);
         } finally {
-            if (session != null) session.close();
+            if (session != null) {
+                session.close();
+            }
         }
     }
+
     @SuppressWarnings("unchecked")
     // <editor-fold defaultstate="collapsed" desc="Generated Code">//GEN-BEGIN:initComponents
     private void initComponents() {
@@ -604,11 +621,11 @@ public class StaffProfileSetting extends javax.swing.JFrame {
     }// </editor-fold>//GEN-END:initComponents
 
     private void bt_ExitMouseClicked(java.awt.event.MouseEvent evt) {//GEN-FIRST:event_bt_ExitMouseClicked
-    this.dispose();
-    if (parentForm != null) {
-        parentForm.setVisible(true);
-        parentForm.refreshStaffInfoIfNeeded(); 
-    }
+        this.dispose();
+        if (parentForm != null) {
+            parentForm.setVisible(true);
+            parentForm.refreshStaffInfoIfNeeded();
+        }
     }//GEN-LAST:event_bt_ExitMouseClicked
 
     private void bt_saveMouseClicked(java.awt.event.MouseEvent evt) {//GEN-FIRST:event_bt_saveMouseClicked

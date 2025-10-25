@@ -1,6 +1,6 @@
 /*
- * Click nbfs://nbhost/SystemFileSystem/Templates/Licenses/license-default.txt to change this license
- * Click nbfs://nbhost/SystemFileSystem/Templates/Classes/Class.java to edit this template
+ * Click nbfs:
+ * Click nbfs:
  */
 package com.mycompany.doanjava.model;
 
@@ -25,13 +25,13 @@ public class Appointment {
     @Temporal(TemporalType.TIMESTAMP)
     private Date AppointmentDate;
 
-    private String Status; // Pending / Confirmed / Cancelled
+    private String Status; 
     private String Note;
 
     @Temporal(TemporalType.TIMESTAMP)
     private Date CreatedAt;
 
-    // ===== Getter & Setter =====
+    
     public int getAppointmentID() { return AppointmentID; }
     public void setAppointmentID(int appointmentID) { AppointmentID = appointmentID; }
 

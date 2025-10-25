@@ -1,6 +1,6 @@
 /*
- * Click nbfs://nbhost/SystemFileSystem/Templates/Licenses/license-default.txt to change this license
- * Click nbfs://nbhost/SystemFileSystem/Templates/GUIForms/JFrame.java to edit this template
+ * Click nbfs:
+ * Click nbfs:
  */
 package com.mycompany.doanjava;
 
@@ -175,8 +175,8 @@ public class LoginChinh extends javax.swing.JFrame {
         try {
             session = com.mycompany.doanjava.util.HibernateUtil.getSessionFactory().openSession();
             User user = session.createQuery("FROM User WHERE email = :email", User.class)
-            .setParameter("email", email)
-            .uniqueResult();
+                    .setParameter("email", email)
+                    .uniqueResult();
 
             if (user == null || !BCrypt.checkpw(plainPassword, user.getPassword())) {
                 JOptionPane.showMessageDialog(this, "Sai email hoặc mật khẩu!");
@@ -201,43 +201,43 @@ public class LoginChinh extends javax.swing.JFrame {
     }//GEN-LAST:event_bt_DNActionPerformed
 
     private void bt_DN2ActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_bt_DN2ActionPerformed
-        Register re=new Register();
+        Register re = new Register();
         this.dispose();
         re.setVisible(true);
     }//GEN-LAST:event_bt_DN2ActionPerformed
 
     private void jLabel4MouseClicked(java.awt.event.MouseEvent evt) {//GEN-FIRST:event_jLabel4MouseClicked
-        ForgotPassword fg=new ForgotPassword();
+        ForgotPassword fg = new ForgotPassword();
         this.dispose();
         fg.setVisible(true);
     }//GEN-LAST:event_jLabel4MouseClicked
 
     private void formWindowOpened(java.awt.event.WindowEvent evt) {//GEN-FIRST:event_formWindowOpened
-         jPictureBox1.setSizeMode(com.mycompany.doanjava.custom.JPictureBox.SizeMode.STRETCH);
-         URL url = getClass().getResource("/Picture/gioithieu.jpg");
-    System.out.println("URL ảnh: " + url);
-    if (url != null) {
-        jPictureBox1.setImage(new javax.swing.ImageIcon(url).getImage());
-    } else {
-        System.out.println(" Không tìm thấy ảnh!");
-    }
+        jPictureBox1.setSizeMode(com.mycompany.doanjava.custom.JPictureBox.SizeMode.STRETCH);
+        URL url = getClass().getResource("/Picture/gioithieu.jpg");
+        System.out.println("URL ảnh: " + url);
+        if (url != null) {
+            jPictureBox1.setImage(new javax.swing.ImageIcon(url).getImage());
+        } else {
+            System.out.println(" Không tìm thấy ảnh!");
+        }
     }//GEN-LAST:event_formWindowOpened
 
     /**
      * @param args the command line arguments
      */
     public static void main(String args[]) {
-    try {
-        com.formdev.flatlaf.FlatLightLaf.setup();
-        javax.swing.UIManager.setLookAndFeel(new com.formdev.flatlaf.FlatLightLaf());
-    } catch (Exception ex) {
-        System.err.println("Không thể khởi động FlatLaf!");
-    }
-    java.awt.EventQueue.invokeLater(new Runnable() {
-        public void run() {
-            new LoginChinh().setVisible(true);
+        try {
+            com.formdev.flatlaf.FlatLightLaf.setup();
+            javax.swing.UIManager.setLookAndFeel(new com.formdev.flatlaf.FlatLightLaf());
+        } catch (Exception ex) {
+            System.err.println("Không thể khởi động FlatLaf!");
         }
-    });
+        java.awt.EventQueue.invokeLater(new Runnable() {
+            public void run() {
+                new LoginChinh().setVisible(true);
+            }
+        });
     }
 
     // Variables declaration - do not modify//GEN-BEGIN:variables

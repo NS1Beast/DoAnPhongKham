@@ -8,29 +8,29 @@ import java.util.Date;
 public class Voucher {
 
     @Id            
-    @GeneratedValue(strategy = GenerationType.IDENTITY) // Configures auto-increment
-    @Column(name = "VoucherID") // Maps to the VoucherID column
+    @GeneratedValue(strategy = GenerationType.IDENTITY) 
+    @Column(name = "VoucherID") 
     private int voucherID;
 
-    @Column(name = "MaVoucher", unique = true, nullable = false, length = 50) // Maps to MaVoucher, enforces constraints
+    @Column(name = "MaVoucher", unique = true, nullable = false, length = 50) 
     private String maVoucher;
 
-    @Column(name = "MucGiam", nullable = false) // Maps to MucGiam
-    private int mucGiam; // Percentage (0-100)
+    @Column(name = "MucGiam", nullable = false) 
+    private int mucGiam; 
 
-    @Column(name = "LuotSuDung", nullable = false) // Maps to LuotSuDung
-    private int luotSuDung; // Number of uses remaining
+    @Column(name = "LuotSuDung", nullable = false) 
+    private int luotSuDung; 
 
-    @Temporal(TemporalType.DATE) // Specifies mapping for Date type (only date, no time)
-    @Column(name = "NgayHetHan", nullable = false) // Maps to NgayHetHan
+    @Temporal(TemporalType.DATE) 
+    @Column(name = "NgayHetHan", nullable = false) 
     private Date ngayHetHan;
 
-    // --- Constructors (Optional but good practice) ---
+    
     public Voucher() {
-        // Default constructor required by JPA
+        
     }
 
-    // --- Getters and Setters ---
+    
     public int getVoucherID() {
         return voucherID;
     }
@@ -52,11 +52,11 @@ public class Voucher {
     }
 
     public void setMucGiam(int mucGiam) {
-        // Optional validation
+        
         if (mucGiam >= 0 && mucGiam <= 100) {
             this.mucGiam = mucGiam;
         } else {
-            // Handle invalid value, e.g., throw exception or default
+            
             throw new IllegalArgumentException("MucGiam must be between 0 and 100.");
         }
     }
@@ -66,7 +66,7 @@ public class Voucher {
     }
 
     public void setLuotSuDung(int luotSuDung) {
-         // Optional validation
+         
         if (luotSuDung >= 0) {
             this.luotSuDung = luotSuDung;
         } else {
