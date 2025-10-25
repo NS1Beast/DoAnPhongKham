@@ -1,0 +1,40 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE hibernate-configuration PUBLIC
+    "-//Hibernate/Hibernate Configuration DTD 3.0//EN"
+    "http://www.hibernate.org/dtd/hibernate-configuration-3.0.dtd">
+
+<hibernate-configuration>
+    <session-factory>
+
+        <!-- 🔗 KẾT NỐI SQL SERVER -->
+        <property name="hibernate.connection.driver_class">com.microsoft.sqlserver.jdbc.SQLServerDriver</property>
+        <property name="hibernate.connection.url">
+            jdbc:sqlserver://127.0.0.1:1234;databaseName=DoAnPhongKham;encrypt=true;trustServerCertificate=true;
+        </property>
+        <property name="hibernate.connection.username">hutech</property>
+        <property name="hibernate.connection.password">12345678</property>
+
+
+        <property name="hibernate.dialect">org.hibernate.dialect.SQLServerDialect</property>
+        <property name="hibernate.hbm2ddl.auto">validate</property> <!-- validate: chỉ kiểm tra, không thay đổi DB -->
+        <property name="hibernate.show_sql">true</property>          <!-- Hiện SQL trong console -->
+        <property name="hibernate.format_sql">true</property>        <!-- Format SQL dễ đọc -->
+        <property name="hibernate.current_session_context_class">thread</property>
+
+        <!-- 🧩 KHAI BÁO ENTITY MAPPING -->
+        <mapping class="com.mycompany.doanjava.model.User"/>
+        <mapping class="com.mycompany.doanjava.model.OTP"/>
+        <mapping class="com.mycompany.doanjava.model.Customer"/>
+        <mapping class="com.mycompany.doanjava.model.Appointment"/>
+        <mapping class="com.mycompany.doanjava.model.MedicalRecord"/>
+        <mapping class="com.mycompany.doanjava.model.Medicine"/>
+        <mapping class="com.mycompany.doanjava.model.Prescription"/>
+        <mapping class="com.mycompany.doanjava.model.PrescriptionDetail"/>
+        <mapping class="com.mycompany.doanjava.model.AI_Analysis"/>
+        <mapping class="com.mycompany.doanjava.model.Feedback"/>
+        <mapping class="com.mycompany.doanjava.model.Score"/>
+        <mapping class="com.mycompany.doanjava.model.Voucher"/>
+        <mapping class="com.mycompany.doanjava.model.Gift"/>
+        <mapping class="com.mycompany.doanjava.model.Staff"/>
+    </session-factory>
+</hibernate-configuration>
